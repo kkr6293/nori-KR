@@ -1,11 +1,13 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
+import { buttonPrimary, buttonSecondary } from '@/components/ui.css';
 
 export const section = style({ marginTop: vars.space.xl });
 
 export const title = style({
   fontSize: 20,
   fontWeight: 700,
+  letterSpacing: '-0.02em',
   marginBottom: vars.space.md,
 });
 
@@ -18,16 +20,21 @@ export const form = style({
 
 export const textarea = style({
   width: '100%',
-  minHeight: 88,
+  minHeight: 96,
   padding: vars.space.md,
   borderRadius: vars.radius.md,
-  border: `1px solid ${vars.color.border}`,
+  border: '1px solid transparent',
   background: vars.color.surface,
   fontSize: 16,
+  lineHeight: 1.6,
   fontFamily: 'inherit',
   color: 'inherit',
   resize: 'vertical',
-  selectors: { '&:disabled': { background: vars.color.endedBg } },
+  selectors: {
+    '&::placeholder': { color: vars.color.textMuted },
+    '&:focus': { borderColor: vars.color.focus, outline: 'none' },
+    '&:disabled': { background: vars.color.surfaceMuted },
+  },
 });
 
 export const formFooter = style({
@@ -37,45 +44,32 @@ export const formFooter = style({
   gap: vars.space.md,
 });
 
-export const hint = style({ fontSize: 13, color: vars.color.textMuted });
+export const hint = style({ fontSize: 14, color: vars.color.textMuted });
 
-export const submit = style({
-  padding: `${vars.space.sm} ${vars.space.lg}`,
-  borderRadius: vars.radius.pill,
-  border: 0,
-  background: vars.color.primary,
-  color: vars.color.primaryText,
-  fontWeight: 600,
-  fontSize: 15,
-  fontFamily: 'inherit',
-  cursor: 'pointer',
-  selectors: { '&:disabled': { opacity: 0.5, cursor: 'default' } },
-});
+export const submit = buttonPrimary;
 
-export const error = style({ color: '#b3261e', fontSize: 14 });
+export const error = style({ color: vars.color.danger, fontSize: 14 });
 
+// 댓글은 카드 대신 구분선으로 나눈 목록으로 보여 준다.
 export const list = style({
   listStyle: 'none',
   margin: 0,
   padding: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: vars.space.md,
 });
 
 export const item = style({
   display: 'flex',
   gap: vars.space.md,
-  padding: vars.space.md,
-  background: vars.color.surface,
-  border: `1px solid ${vars.color.border}`,
-  borderRadius: vars.radius.md,
+  padding: `${vars.space.md} 0`,
+  borderTop: `1px solid ${vars.color.divider}`,
 });
 
 export const avatar = style({
   flexShrink: 0,
-  width: 36,
-  height: 36,
+  width: 40,
+  height: 40,
   borderRadius: '50%',
   background: vars.color.primary,
   color: vars.color.primaryText,
@@ -93,32 +87,50 @@ export const avatarImage = style({
 
 export const content = style({ flex: 1, minWidth: 0 });
 
+// 이름과 날짜는 위아래로, 삭제 버튼은 오른쪽에 둔다. 좁은 화면에서도 줄이 바뀌지 않는다.
 export const meta = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: vars.space.sm,
-  flexWrap: 'wrap',
+  display: 'grid',
+  gridTemplateColumns: '1fr auto',
+  columnGap: vars.space.sm,
 });
 
-export const author = style({ fontWeight: 700, fontSize: 15 });
-export const date = style({ fontSize: 13, color: vars.color.textMuted });
+export const author = style({
+  gridColumn: 1,
+  fontWeight: 700,
+  fontSize: 16,
+  lineHeight: 1.3,
+});
+export const date = style({
+  gridColumn: 1,
+  fontSize: 14,
+  color: vars.color.textMuted,
+});
 
 export const body = style({
   marginTop: vars.space.xs,
+  lineHeight: 1.65,
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere',
 });
 
+// 눈에 띄지 않는 글자 버튼이지만 누를 수 있는 영역은 넉넉히 둔다.
 export const deleteButton = style({
-  marginLeft: 'auto',
+  gridColumn: 2,
+  gridRow: '1 / span 2',
+  alignSelf: 'start',
+  marginTop: -8,
+  minHeight: 36,
+  padding: `0 ${vars.space.sm}`,
   border: 0,
   background: 'transparent',
   color: vars.color.textMuted,
-  fontSize: 13,
+  fontSize: 14,
   fontFamily: 'inherit',
   cursor: 'pointer',
-  textDecoration: 'underline',
-  selectors: { '&:disabled': { opacity: 0.5, cursor: 'default' } },
+  selectors: {
+    '&:hover': { color: vars.color.danger },
+    '&:disabled': { opacity: 0.5, cursor: 'default' },
+  },
 });
 
 export const empty = style({
@@ -127,17 +139,7 @@ export const empty = style({
   textAlign: 'center',
 });
 
-export const more = style({
-  alignSelf: 'center',
-  marginTop: vars.space.md,
-  padding: `${vars.space.sm} ${vars.space.lg}`,
-  borderRadius: vars.radius.pill,
-  border: `1px solid ${vars.color.primary}`,
-  background: vars.color.surface,
-  color: vars.color.primary,
-  fontWeight: 600,
-  fontSize: 15,
-  fontFamily: 'inherit',
-  cursor: 'pointer',
-  selectors: { '&:disabled': { opacity: 0.6, cursor: 'default' } },
-});
+export const more = style([
+  buttonSecondary,
+  { width: '100%', marginTop: vars.space.md },
+]);

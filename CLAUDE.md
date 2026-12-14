@@ -66,7 +66,8 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 - Next.js는 기존 버전과 다르다(`cacheComponents`). 작업 전에 `apps/web/node_modules/next/dist/docs/`를 읽고, 요청 시점 값(`searchParams`, `params`, API 호출)은 `<Suspense>` 안쪽에서 읽는다.
 - GraphQL 쿼리를 바꾸면 API를 띄운 상태에서 `pnpm graphql-codegen`(apps/web)을 실행한다. `src/gql`은 생성물이라 직접 수정하지 않는다.
 - 지도는 임시로 OpenStreetMap 임베드다(공급자 미확정, `LocationMap.tsx`만 교체하면 됨). 한국 범위 밖 좌표는 숨긴다.
-- 스타일은 vanilla-extract. 색·간격은 `styles/tokens.css.ts`의 임시 토큰을 쓴다.
+- 스타일은 vanilla-extract. 색·간격은 `styles/tokens.css.ts`의 임시 토큰을, 버튼·뱃지는 `components/ui.css.ts`를 쓴다. 디자인 원칙은 [docs/WEB.md](docs/WEB.md)의 "디자인 원칙".
+- 외부 디자인 시스템(토스 TDS 등)의 컴포넌트·값·아이콘은 라이선스상 가져오지 않는다. 구조와 원칙만 참고한다.
 
 ## 서비스 요약
 

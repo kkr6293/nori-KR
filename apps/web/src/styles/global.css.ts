@@ -10,9 +10,28 @@ globalStyle('body', {
   background: vars.color.bg,
   color: vars.color.text,
   fontFamily: vars.font.body,
+  fontSize: 16,
   lineHeight: 1.5,
+  WebkitFontSmoothing: 'antialiased',
 });
 
 globalStyle('a', { color: 'inherit', textDecoration: 'none' });
 globalStyle('img', { maxWidth: '100%', display: 'block' });
 globalStyle('h1, h2, h3, p', { margin: 0 });
+
+// 키보드로 이동할 때 현재 위치가 보이도록 한다.
+globalStyle(':focus-visible', {
+  outline: `3px solid ${vars.color.focus}`,
+  outlineOffset: 2,
+  borderRadius: 4,
+});
+
+// 움직임을 줄이도록 설정한 사용자에게는 전환 효과를 끈다.
+globalStyle('*, *::before, *::after', {
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      transition: 'none !important',
+      animation: 'none !important',
+    },
+  },
+});

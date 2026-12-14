@@ -1,22 +1,20 @@
-import { style, styleVariants } from '@vanilla-extract/css';
+import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
+// 테두리 없이 이미지와 글만 둔다. 눌렀을 때 살짝 줄어들어 반응을 보여 준다.
 export const card = style({
   display: 'flex',
   flexDirection: 'column',
-  background: vars.color.surface,
-  border: `1px solid ${vars.color.border}`,
-  borderRadius: vars.radius.md,
-  overflow: 'hidden',
   height: '100%',
-  transition: 'box-shadow 0.15s ease',
-  selectors: { '&:hover': { boxShadow: '0 4px 16px rgba(31, 36, 48, 0.1)' } },
+  transition: 'transform 0.1s ease',
+  selectors: { '&:active': { transform: 'scale(0.985)' } },
 });
 
 export const media = style({
-  position: 'relative',
   aspectRatio: '4 / 3',
-  background: vars.color.endedBg,
+  borderRadius: vars.radius.lg,
+  overflow: 'hidden',
+  background: vars.color.surfaceMuted,
 });
 
 export const image = style({
@@ -35,45 +33,21 @@ export const placeholder = style({
 });
 
 export const body = style({
-  padding: vars.space.md,
+  padding: `${vars.space.md} 2px 0`,
   display: 'flex',
   flexDirection: 'column',
   gap: vars.space.xs,
 });
 
 export const title = style({
-  fontSize: 17,
+  fontSize: 18,
   fontWeight: 700,
-  lineHeight: 1.3,
+  lineHeight: 1.35,
+  letterSpacing: '-0.01em',
   display: '-webkit-box',
   WebkitLineClamp: 2,
   WebkitBoxOrient: 'vertical',
   overflow: 'hidden',
 });
 
-export const meta = style({ fontSize: 14, color: vars.color.textMuted });
-
-export const badgeBase = style({
-  position: 'absolute',
-  top: vars.space.sm,
-  left: vars.space.sm,
-  padding: `2px ${vars.space.sm}`,
-  borderRadius: vars.radius.pill,
-  fontSize: 12,
-  fontWeight: 700,
-});
-
-export const badge = styleVariants({
-  ONGOING: [
-    badgeBase,
-    { background: vars.color.ongoingBg, color: vars.color.ongoing },
-  ],
-  UPCOMING: [
-    badgeBase,
-    { background: vars.color.upcomingBg, color: vars.color.upcoming },
-  ],
-  ENDED: [
-    badgeBase,
-    { background: vars.color.endedBg, color: vars.color.ended },
-  ],
-});
+export const meta = style({ fontSize: 15, color: vars.color.textMuted });

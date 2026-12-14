@@ -6,7 +6,7 @@ export const header = style({
   top: 0,
   zIndex: 10,
   background: vars.color.surface,
-  borderBottom: `1px solid ${vars.color.border}`,
+  borderBottom: `1px solid ${vars.color.divider}`,
 });
 
 export const inner = style({
@@ -21,23 +21,26 @@ export const inner = style({
 
 export const logo = style({
   fontWeight: 800,
-  fontSize: 20,
-  letterSpacing: '-0.02em',
+  fontSize: 22,
+  letterSpacing: '-0.03em',
   color: vars.color.primary,
 });
 
-export const nav = style({ display: 'flex', gap: vars.space.xs });
+export const nav = style({ display: 'flex', alignSelf: 'stretch' });
 
+// 탭: 선택된 탭은 글자색과 아래 막대로 표시한다.
 export const tab = style({
-  padding: `${vars.space.sm} ${vars.space.md}`,
-  borderRadius: vars.radius.pill,
+  display: 'flex',
+  alignItems: 'center',
+  padding: `0 ${vars.space.md}`,
   fontWeight: 600,
-  fontSize: 15,
+  fontSize: 16,
   color: vars.color.textMuted,
   selectors: {
     '&[aria-current="page"]': {
-      background: vars.color.primary,
-      color: vars.color.primaryText,
+      color: vars.color.text,
+      fontWeight: 700,
+      boxShadow: `inset 0 -3px 0 ${vars.color.primary}`,
     },
   },
 });

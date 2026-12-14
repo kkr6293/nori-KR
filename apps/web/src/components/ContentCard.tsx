@@ -5,6 +5,7 @@ import {
   formatDateRange,
   pickText,
 } from '@/features/contents/format';
+import { badge } from './ui.css';
 import * as styles from './ContentCard.css';
 
 export type ContentCardData = ContentsQuery['contents']['items'][number];
@@ -30,13 +31,13 @@ export function ContentCard({ item }: { item: ContentCardData }) {
         ) : (
           <div className={styles.placeholder}>No image</div>
         )}
+      </div>
+      <div className={styles.body}>
         {item.status && (
-          <span className={styles.badge[item.status]}>
+          <span className={badge[item.status]}>
             {STATUS_LABEL[item.status]}
           </span>
         )}
-      </div>
-      <div className={styles.body}>
         <h3 className={styles.title}>{title}</h3>
         {dates && <p className={styles.meta}>{dates}</p>}
         {region && <p className={styles.meta}>{region}</p>}

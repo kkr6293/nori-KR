@@ -5,6 +5,7 @@ import type { ContentCategory } from '@/gql/graphql';
 import { CommentSection } from '@/features/comments/CommentSection';
 import { fetchContent } from './api';
 import { STATUS_LABEL, formatDateRange, pickText } from './format';
+import { badge } from '@/components/ui.css';
 import { LocationMap } from './LocationMap';
 import * as styles from './DetailPage.css';
 
@@ -68,33 +69,32 @@ async function DetailContent({ category, params }: Props) {
       </div>
 
       <div className={styles.head}>
+        {content.status && (
+          <span className={badge[content.status]}>
+            {STATUS_LABEL[content.status]}
+          </span>
+        )}
         <h1 className={styles.title}>{title}</h1>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       </div>
 
       <dl className={styles.info}>
-        {content.status && (
-          <>
-            <dt className={styles.label}>Status</dt>
-            <dd>{STATUS_LABEL[content.status]}</dd>
-          </>
-        )}
         {dates && (
           <>
             <dt className={styles.label}>Dates</dt>
-            <dd>{dates}</dd>
+            <dd className={styles.value}>{dates}</dd>
           </>
         )}
         {region && (
           <>
             <dt className={styles.label}>Region</dt>
-            <dd>{region}</dd>
+            <dd className={styles.value}>{region}</dd>
           </>
         )}
         {address && (
           <>
             <dt className={styles.label}>Address</dt>
-            <dd>{address}</dd>
+            <dd className={styles.value}>{address}</dd>
           </>
         )}
       </dl>
