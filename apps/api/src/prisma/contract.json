@@ -198,6 +198,16 @@
                   }
                 }
               },
+              "detailSyncedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "endDate": {
                 "nullable": true,
                 "type": {
@@ -354,6 +364,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "detailSyncedAt": {
+                  "column": "detailSyncedAt"
                 },
                 "endDate": {
                   "column": "endDate"
@@ -695,6 +708,14 @@
                     "precision": 3
                   }
                 },
+                "detailSyncedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "endDate": {
                   "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
@@ -928,7 +949,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c46078febce91d6975ec1ffc5123b3ed8bfdb82badbe32f85db45730143d7898"
+    "storageHash": "f97b39c64660a6f04f4e5ac974bd9ac4940f2b70aeede8cc67deb60567e4e692"
   },
   "execution": {
     "executionHash": "90fbcceea2b4c18feaa67b37a195dd7d6c31430f71f5518e261341da2e280df8",

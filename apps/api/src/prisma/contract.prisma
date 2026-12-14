@@ -42,6 +42,8 @@ model Content {
   isPublic         Boolean          @default(true)
   // TourAPI 원본의 최종 수정 시각 (여행지 정렬 기준)
   sourceModifiedAt DateTime?
+  // 상세(설명)를 마지막으로 가져온 시각. 비어 있거나 원본이 바뀌면 다시 가져온다.
+  detailSyncedAt   DateTime?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @default(now()) @onUpdate(now())
   comments         Comment[]

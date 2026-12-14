@@ -7,6 +7,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1),
   DATABASE_URL: z.string().min(1),
   CORS_ORIGINS: z.string().optional().default(''),
+  // TourAPI 수집(sync:tourapi)에만 필요하다. 없으면 수집만 실행할 수 없다.
+  TOURAPI_KEY: z.string().optional(),
 });
 
 const parseEnvironment = () => {
@@ -16,6 +18,7 @@ const parseEnvironment = () => {
       PORT: process.env.PORT,
       DATABASE_URL: process.env.DATABASE_URL,
       CORS_ORIGINS: process.env.CORS_ORIGINS,
+      TOURAPI_KEY: process.env.TOURAPI_KEY,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

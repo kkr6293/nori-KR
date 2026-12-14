@@ -34,6 +34,15 @@ Content(여행지·행사) / User(Google 회원) / Comment 3개 테이블. 상�
 - 행사 상태(예정/진행 중/종료)는 DB에 저장하지 않고 KST 날짜로 계산한다.
 - 로컬 DB 변경은 `prisma db update`, 샘플 데이터는 `pnpm db:seed`. DB를 초기화(reset/drop)하지 않는다.
 
+## 데이터 수집
+
+TourAPI 국문 서비스에서 여행지·행사를 가져온다. 상세와 호출 한도는 [docs/DATA_MODEL.md](docs/DATA_MODEL.md)의 "TourAPI 수집", 코드는 `apps/api/src/tourapi`.
+
+- 실행은 `pnpm --filter api sync:tourapi`. 인증키(`TOURAPI_KEY`)는 `apps/api/env/.env.development`에만 둔다.
+- **하루 1,000회 한도가 있다.** 설명 조회는 `DETAIL_BUDGET`(기본 600)만큼만 하고 나머지는 다음 실행으로 넘어간다. 함부로 전체 재수집하지 않는다.
+- 영문 필드는 비어 있다(국문으로 대체 표시). 영문 서비스 신청 또는 번역 API는 팀 결정 대기.
+- 정기 실행은 아직 없다.
+
 ## 조회 API
 
 GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 쿼리 예시는 [docs/API.md](docs/API.md), 코드는 `apps/api/src/contents`.

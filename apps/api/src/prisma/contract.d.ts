@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c46078febce91d6975ec1ffc5123b3ed8bfdb82badbe32f85db45730143d7898'>;
+  StorageHashBase<'f97b39c64660a6f04f4e5ac974bd9ac4940f2b70aeede8cc67deb60567e4e692'>;
 export type ExecutionHash =
   ExecutionHashBase<'90fbcceea2b4c18feaa67b37a195dd7d6c31430f71f5518e261341da2e280df8'>;
 export type ProfileHash =
@@ -348,6 +348,7 @@ export namespace Models {
     addressKo: FieldOutputTypes['public']['Content']['addressKo'];
     category: FieldOutputTypes['public']['Content']['category'];
     createdAt: FieldOutputTypes['public']['Content']['createdAt'];
+    detailSyncedAt: FieldOutputTypes['public']['Content']['detailSyncedAt'];
     endDate: FieldOutputTypes['public']['Content']['endDate'];
     id: FieldOutputTypes['public']['Content']['id'];
     imageUrl: FieldOutputTypes['public']['Content']['imageUrl'];
@@ -528,6 +529,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly detailSyncedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -839,6 +847,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly detailSyncedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly endDate: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
@@ -937,6 +953,7 @@ type ContractBase = Omit<
                 readonly addressKo: { readonly column: 'addressKo' };
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly detailSyncedAt: { readonly column: 'detailSyncedAt' };
                 readonly endDate: { readonly column: 'endDate' };
                 readonly id: { readonly column: 'id' };
                 readonly imageUrl: { readonly column: 'imageUrl' };
