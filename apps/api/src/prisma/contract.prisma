@@ -1,7 +1,79 @@
 // use prisma-8
+
+// 콘텐츠 유형. 여행지는 상시 존재하는 장소, 행사는 시작/종료일이 있는 축제·공연·전시.
+enum content_category {
+  @@type("pg/text@1")
+  place = "place"
+  event = "event"
+}
+
+// 권한. 관리자는 별도 UI 없이 DB에서 직접 지정한다.
+enum user_role {
+  @@type("pg/text@1")
+  user  = "user"
+  admin = "admin"
+}
+
+// 여행지·행사 콘텐츠 (TourAPI 수집 데이터).
+// 행사 상태(예정/진행 중/종료)는 저장하지 않고 KST 기준으로 조회 시 계산한다.
+model Content {
+  id               Int              @id @default(autoincrement())
+  // TourAPI 원본 식별자와 유형 코드 (여행지 12/14)
+  sourceId         String
+  sourceType       Int
+  category         content_category
+  // 원문(국문)과 영문
+  titleKo          String
+  titleEn          String?
+  overviewKo       String?
+  overviewEn       String?
+  addressKo        String?
+  addressEn        String?
+  // 시·도
+  regionKo         String?
+  regionEn         String?
+  imageUrl         String?
+  latitude         Float?
+  longitude        Float?
+  // 행사 기간 (달력 날짜, KST 기준으로 해석). 여행지는 비워 둔다.
+  startDate        Date?
+  endDate          Date?
+  // TourAPI에서 더 이상 제공하지 않으면 false (비공개)
+  isPublic         Boolean          @default(true)
+  // TourAPI 원본의 최종 수정 시각 (여행지 정렬 기준)
+  sourceModifiedAt DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @default(now()) @onUpdate(now())
+  comments         Comment[]
+
+  @@unique([category, sourceId])
+  @@index([category, isPublic])
+}
+
+// 회원. Google 로그인 정보만 저장한다.
 model User {
-  id       Int    @id @default(autoincrement())
-  name     String
-  email    String
-  password String
+  id          Int       @id @default(autoincrement())
+  googleId    String    @unique
+  email       String
+  displayName String
+  pictureUrl  String?
+  role        user_role @default(user)
+  createdAt   DateTime  @default(now())
+  comments    Comment[]
+}
+
+// 상세 댓글. 후기·질문·평점 구분 없이 짧은 글만 둔다.
+// 콘텐츠가 사라지거나 회원이 탈퇴하면 함께 삭제한다.
+model Comment {
+  id        Int      @id @default(autoincrement())
+  contentId Int
+  userId    Int
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @onUpdate(now())
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([contentId, createdAt])
+  @@index([userId])
 }

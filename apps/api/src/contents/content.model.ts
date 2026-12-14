@@ -1,0 +1,81 @@
+import {
+  Field,
+  Float,
+  Int,
+  ObjectType,
+  registerEnumType,
+} from '@nestjs/graphql';
+import { EventStatusValue } from './event-status.js';
+
+export enum ContentCategory {
+  PLACE = 'place',
+  EVENT = 'event',
+}
+
+registerEnumType(ContentCategory, { name: 'ContentCategory' });
+registerEnumType(EventStatusValue, { name: 'EventStatus' });
+
+@ObjectType()
+export class Content {
+  @Field(() => Int)
+  id: number;
+
+  @Field(() => ContentCategory)
+  category: ContentCategory;
+
+  @Field(() => String)
+  titleKo: string;
+
+  @Field(() => String, { nullable: true })
+  titleEn: string | null;
+
+  @Field(() => String, { nullable: true })
+  overviewKo: string | null;
+
+  @Field(() => String, { nullable: true })
+  overviewEn: string | null;
+
+  @Field(() => String, { nullable: true })
+  addressKo: string | null;
+
+  @Field(() => String, { nullable: true })
+  addressEn: string | null;
+
+  @Field(() => String, { nullable: true })
+  regionKo: string | null;
+
+  @Field(() => String, { nullable: true })
+  regionEn: string | null;
+
+  @Field(() => String, { nullable: true })
+  imageUrl: string | null;
+
+  @Field(() => Float, { nullable: true })
+  latitude: number | null;
+
+  @Field(() => Float, { nullable: true })
+  longitude: number | null;
+
+  // YYYY-MM-DD (KST 기준 달력 날짜). 여행지는 null
+  @Field(() => String, { nullable: true })
+  startDate: string | null;
+
+  @Field(() => String, { nullable: true })
+  endDate: string | null;
+
+  // 행사만 값이 있다. 조회 시점의 KST 날짜로 계산한다.
+  @Field(() => EventStatusValue, { nullable: true })
+  status: EventStatusValue | null;
+}
+
+@ObjectType()
+export class ContentPage {
+  @Field(() => [Content])
+  items: Content[];
+
+  @Field(() => Int)
+  totalCount: number;
+
+  @Field(() => Boolean)
+  hasMore: boolean;
+}

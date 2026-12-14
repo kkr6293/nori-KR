@@ -35,7 +35,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return res.status(status).json({
         success: false,
         message,
-        ...(payload.details != null ? { details: payload.details } : {}),
+        ...(payload.details !== undefined && payload.details !== null
+          ? { details: payload.details }
+          : {}),
       });
     }
 

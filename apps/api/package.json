@@ -35,6 +35,7 @@
     "start": "node --env-file=./env/.env.development dist/main.js",
     "prisma:emit": "dotenv -e ./env/.env.development -- prisma contract emit",
     "prisma:init": "dotenv -e ./env/.env.development -- prisma db init",
+    "db:seed": "pnpm build && node --env-file=./env/.env.development dist/scripts/seed.js",
     "prisma:init:test": "dotenv -e ./env/.env.test -- prisma db init",
     "test": "vitest run",
     "test:watch": "vitest",
