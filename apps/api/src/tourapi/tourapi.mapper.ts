@@ -115,3 +115,110 @@ export function toContentInput(
     sourceModifiedAt: toModifiedAt(item.modifiedtime),
   };
 }
+
+// ---- 영문 서비스(EngService2) ----
+
+// 영문 서비스의 유형 코드는 국문과 다르다. 76 관광지, 78 문화시설, 85 행사.
+export const ENG_PLACE_TYPE_IDS = [76, 78] as const;
+export const ENG_EVENT_TYPE_ID = 85;
+
+const HANGUL = /[가-힣]/;
+
+// 제목 끝의 괄호 묶음을 (괄호 안쪽 중첩까지 고려해) 분리한다.
+function splitTrailingParen(
+  title: string,
+): { head: string; inner: string } | null {
+  const t = title.trim();
+  if (!t.endsWith(')')) return null;
+  let depth = 0;
+  for (let i = t.length - 1; i >= 0; i--) {
+    if (t[i] === ')') depth++;
+    else if (t[i] === '(' && --depth === 0) {
+      return { head: t.slice(0, i).trim(), inner: t.slice(i + 1, -1).trim() };
+    }
+  }
+  return null;
+}
+
+// '영문 (한글)' 또는 '한글 (영문)' 형태의 제목을 영문과 국문으로 나눈다.
+export function splitEnglishTitle(title: string): { en: string; ko: string } {
+  const t = title.trim();
+  const parts = splitTrailingParen(t);
+  if (parts && parts.head && parts.inner) {
+    const headKo = HANGUL.test(parts.head);
+    const innerKo = HANGUL.test(parts.inner);
+    if (innerKo && !headKo) return { en: parts.head, ko: parts.inner };
+    if (headKo && !innerKo) return { en: parts.inner, ko: parts.head };
+  }
+  return HANGUL.test(t) ? { en: '', ko: t } : { en: t, ko: '' };
+}
+
+// 이름 비교용 정규화: 공백·구두점·괄호를 지우고 소문자로.
+export function normalizeName(value: string): string {
+  return value.replace(/[\s·・.,\-_'"’()[\]{}]/g, '').toLowerCase();
+}
+
+export function coordinateKey(
+  lat: number | string | null | undefined,
+  lng: number | string | null | undefined,
+): string | null {
+  const la = Number(lat);
+  const lo = Number(lng);
+  if (
+    !lat ||
+    !lng ||
+    !Number.isFinite(la) ||
+    !Number.isFinite(lo) ||
+    la === 0 ||
+    lo === 0
+  ) {
+    return null;
+  }
+  return `${la.toFixed(4)},${lo.toFixed(4)}`;
+}
+
+export type MatchCandidate = { id: number; titleKo: string };
+
+// 같은 좌표에 있는 후보 중 국문 이름이 맞는 항목이 정확히 하나일 때만 연결한다.
+// 확실하지 않으면 잘못된 영문을 붙이느니 비워 둔다.
+export function pickMatch(
+  koreanName: string,
+  candidates: readonly MatchCandidate[],
+): MatchCandidate | null {
+  const target = normalizeName(koreanName);
+  if (target.length < 2) return null;
+  const hits = candidates.filter((c) => {
+    const name = normalizeName(c.titleKo);
+    return (
+      name === target ||
+      (name.length >= 2 && (name.includes(target) || target.includes(name)))
+    );
+  });
+  return hits.length === 1 ? hits[0]! : null;
+}
+
+export type EnglishInput = {
+  titleEn: string;
+  addressEn: string | null;
+  regionEn: string | null;
+};
+
+export function toEnglishInput(
+  item: TourItem,
+  regions: ReadonlyMap<string, string>,
+): { koreanName: string; key: string | null; english: EnglishInput } | null {
+  const { en, ko } = splitEnglishTitle(item.title ?? '');
+  if (!en || !ko) return null;
+  const address = [text(item.addr1), text(item.addr2)]
+    .filter(Boolean)
+    .join(' ');
+  return {
+    koreanName: ko,
+    key: coordinateKey(item.mapy, item.mapx),
+    english: {
+      titleEn: en,
+      addressEn: address || null,
+      regionEn: resolveRegion(item.lDongRegnCd, address || null, regions),
+    },
+  };
+}

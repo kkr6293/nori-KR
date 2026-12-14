@@ -1,9 +1,14 @@
 import { db } from '#prisma/db.js';
 import { TourApiQuotaError, type TourApiClient } from './tourapi.client.js';
 import {
+  ENG_PLACE_TYPE_IDS,
   EVENT_TYPE_ID,
   PLACE_TYPE_IDS,
   cleanOverview,
+  coordinateKey,
+  pickMatch,
+  toEnglishInput,
+  type EnglishInput,
   toContentInput,
   type ContentInput,
   type TourItem,
@@ -243,4 +248,112 @@ async function countPendingDetails(): Promise<number> {
     .where((c) => c.detailSyncedAt.isNull())
     .aggregate((a) => ({ total: a.count() }));
   return total;
+}
+
+export type EnglishSummary = {
+  received: number;
+  linked: number;
+  updated: number;
+  unmatched: number;
+  calls: number;
+  remainingCalls: number | null;
+};
+
+type EnglishRow = {
+  id: number;
+  category: 'place' | 'event';
+  titleKo: string;
+  titleEn: string | null;
+  addressEn: string | null;
+  regionEn: string | null;
+  latitude: number | null;
+  longitude: number | null;
+};
+
+// 영문 서비스에서 제목·주소·지역을 가져와 국문 항목에 채운다.
+// 영문 서비스는 콘텐츠 ID가 국문과 달라서, 같은 좌표(소수 넷째 자리)에 있고 국문 이름이 맞는 항목만 연결한다.
+// 설명(overviewEn)은 영문 콘텐츠 ID를 저장할 곳이 없어서 아직 가져오지 않는다.
+export async function syncEnglish(
+  client: TourApiClient,
+  log: (m: string) => void = () => {},
+): Promise<EnglishSummary> {
+  const summary: EnglishSummary = {
+    received: 0,
+    linked: 0,
+    updated: 0,
+    unmatched: 0,
+    calls: 0,
+    remainingCalls: null,
+  };
+  const regions = await client.fetchRegions();
+
+  const windowStart = new Date(
+    Date.now() - EVENT_WINDOW_DAYS * 24 * 60 * 60 * 1000,
+  )
+    .toISOString()
+    .slice(0, 10)
+    .replaceAll('-', '');
+  const batches: Array<{ category: 'place' | 'event'; items: TourItem[] }> = [];
+  for (const typeId of ENG_PLACE_TYPE_IDS) {
+    batches.push({
+      category: 'place',
+      items: await client.fetchAll('areaBasedList2', { contentTypeId: typeId }),
+    });
+  }
+  batches.push({
+    category: 'event',
+    items: await client.fetchAll('searchFestival2', {
+      eventStartDate: windowStart,
+    }),
+  });
+  summary.received = batches.reduce((n, b) => n + b.items.length, 0);
+  log(`영문 ${summary.received}건 수신`);
+
+  const rows = (await db.orm.public.Content.where((c) =>
+    c.isPublic.eq(true),
+  ).all()) as EnglishRow[];
+  const index = new Map<string, EnglishRow[]>();
+  for (const row of rows) {
+    const key = coordinateKey(row.latitude, row.longitude);
+    if (!key) continue;
+    const list = index.get(`${row.category}|${key}`) ?? [];
+    list.push(row);
+    index.set(`${row.category}|${key}`, list);
+  }
+
+  const updates = new Map<number, EnglishInput>();
+  for (const { category, items } of batches) {
+    for (const item of items) {
+      const parsed = toEnglishInput(item, regions);
+      const candidates = parsed?.key
+        ? (index.get(`${category}|${parsed.key}`) ?? [])
+        : [];
+      const match = parsed ? pickMatch(parsed.koreanName, candidates) : null;
+      if (!parsed || !match) {
+        summary.unmatched += 1;
+        continue;
+      }
+      // 한 국문 항목에 영문이 둘 이상 연결되면 먼저 온 것을 쓴다.
+      if (!updates.has(match.id)) updates.set(match.id, parsed.english);
+    }
+  }
+  summary.linked = updates.size;
+
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const changed = [...updates].filter(([id, e]) => {
+    const row = byId.get(id)!;
+    return (
+      row.titleEn !== e.titleEn ||
+      row.addressEn !== e.addressEn ||
+      row.regionEn !== e.regionEn
+    );
+  });
+  await runPool(changed, 20, async ([id, english]) => {
+    await db.orm.public.Content.where({ id }).update(english);
+    summary.updated += 1;
+  });
+
+  summary.calls = client.calls;
+  summary.remainingCalls = client.remainingCalls;
+  return summary;
 }

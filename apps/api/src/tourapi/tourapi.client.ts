@@ -1,6 +1,7 @@
 import type { TourItem } from './tourapi.mapper.js';
 
-const BASE_URL = 'https://apis.data.go.kr/B551011/KorService2/';
+const BASE = 'https://apis.data.go.kr/B551011/';
+export type TourService = 'KorService2' | 'EngService2';
 
 export const PAGE_SIZE = 1000;
 const MIN_GAP_MS = 300;
@@ -23,6 +24,7 @@ export class TourApiClient {
     private readonly serviceKey: string,
     // 남은 호출 수가 이 값 이하가 되면 더 호출하지 않는다.
     private readonly reserve = 20,
+    private readonly service: TourService = 'KorService2',
   ) {}
 
   get remainingCalls(): number | null {
@@ -48,7 +50,9 @@ export class TourApiClient {
         Object.entries(params).map(([k, v]) => [k, String(v)]),
       ),
     });
-    const body = await this.fetchWithRetry(`${BASE_URL}${path}?${query}`);
+    const body = await this.fetchWithRetry(
+      `${BASE}${this.service}/${path}?${query}`,
+    );
     return parsePage(body);
   }
 

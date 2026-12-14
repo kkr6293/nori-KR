@@ -4,7 +4,7 @@
 import { config } from '#config';
 import { db } from '#prisma/db.js';
 import { TourApiClient } from '../tourapi/tourapi.client.js';
-import { syncTourApi } from '../tourapi/tourapi.sync.js';
+import { syncEnglish, syncTourApi } from '../tourapi/tourapi.sync.js';
 
 if (!config.TOURAPI_KEY) {
   console.error(
@@ -26,6 +26,16 @@ try {
     ...summary,
     seconds: Math.round((Date.now() - started) / 1000),
   });
+
+  // 영문은 국문 저장이 끝난 뒤에 채운다. 영문 서비스가 실패해도 국문 결과는 이미 저장되어 있다.
+  // 영문만 건너뛰려면 SKIP_ENGLISH=1.
+  if (process.env.SKIP_ENGLISH !== '1') {
+    const english = await syncEnglish(
+      new TourApiClient(config.TOURAPI_KEY, 20, 'EngService2'),
+      (message) => console.log(message),
+    );
+    console.log('영문 반영 완료', english);
+  }
 } catch (error) {
   console.error('수집 실패:', error instanceof Error ? error.message : error);
   process.exitCode = 1;
