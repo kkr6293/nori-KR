@@ -5,8 +5,17 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { GraphQLError } from 'graphql';
 import type { Response } from 'express';
 import { ERROR_MESSAGE } from '#constants';
+
+// GraphQL 클라이언트가 오류 종류를 구분할 수 있도록 HTTP 상태를 코드로 바꾼다.
+const GRAPHQL_CODE: Record<number, string> = {
+  400: 'BAD_REQUEST',
+  401: 'UNAUTHENTICATED',
+  403: 'FORBIDDEN',
+  404: 'NOT_FOUND',
+};
 
 function hasStatus(err: unknown): err is Error & { status: number } {
   return (
@@ -17,6 +26,21 @@ function hasStatus(err: unknown): err is Error & { status: number } {
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   catch(err: unknown, host: ArgumentsHost) {
+    // GraphQL 요청에는 HTTP 응답 객체가 없다. 예외를 그대로 돌려주면 Apollo가 GraphQL 오류로 변환한다.
+    if (host.getType<string>() === 'graphql') {
+      if (err instanceof HttpException) {
+        return new GraphQLError(err.message, {
+          extensions: {
+            code: GRAPHQL_CODE[err.getStatus()] ?? 'INTERNAL_SERVER_ERROR',
+          },
+        });
+      }
+      console.error(err);
+      return new GraphQLError(ERROR_MESSAGE.INTERNAL_SERVER_ERROR, {
+        extensions: { code: 'INTERNAL_SERVER_ERROR' },
+      });
+    }
+
     const res = host.switchToHttp().getResponse<Response>();
 
     if (err instanceof HttpException) {

@@ -1,0 +1,43 @@
+import { Field, Int, ObjectType } from '@nestjs/graphql';
+
+// 댓글에 공개되는 작성자 정보. 이메일 등 그 외 정보는 노출하지 않는다.
+@ObjectType()
+export class CommentAuthor {
+  @Field(() => String)
+  displayName: string;
+
+  @Field(() => String, { nullable: true })
+  pictureUrl: string | null;
+}
+
+@ObjectType()
+export class Comment {
+  @Field(() => Int)
+  id: number;
+
+  @Field(() => String)
+  body: string;
+
+  // ISO 8601 (UTC)
+  @Field(() => String)
+  createdAt: string;
+
+  @Field(() => CommentAuthor)
+  author: CommentAuthor;
+
+  // 요청한 사용자가 이 댓글을 삭제할 수 있는지 (본인 또는 관리자)
+  @Field(() => Boolean)
+  canDelete: boolean;
+}
+
+@ObjectType()
+export class CommentPage {
+  @Field(() => [Comment])
+  items: Comment[];
+
+  @Field(() => Int)
+  totalCount: number;
+
+  @Field(() => Boolean)
+  hasMore: boolean;
+}
