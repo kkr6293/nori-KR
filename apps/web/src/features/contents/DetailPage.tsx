@@ -5,6 +5,7 @@ import type { ContentCategory } from '@/gql/graphql';
 import { CommentSection } from '@/features/comments/CommentSection';
 import { fetchContent } from './api';
 import { STATUS_LABEL, formatDateRange, pickText } from './format';
+import { LocationMap } from './LocationMap';
 import * as styles from './DetailPage.css';
 
 type Props = {
@@ -45,7 +46,6 @@ async function DetailContent({ category, params }: Props) {
   const address = pickText(content.addressEn, content.addressKo);
   const region = pickText(content.regionEn, content.regionKo);
   const dates = formatDateRange(content.startDate, content.endDate);
-  const hasCoords = content.latitude !== null && content.longitude !== null;
   const listHref = category === 'EVENT' ? '/' : '/places';
 
   return (
@@ -97,22 +97,6 @@ async function DetailContent({ category, params }: Props) {
             <dd>{address}</dd>
           </>
         )}
-        {hasCoords && (
-          <>
-            <dt className={styles.label}>Map</dt>
-            <dd>
-              {/* 지도 공급자가 확정되기 전까지는 외부 지도로 연결한다. */}
-              <a
-                className={styles.link}
-                href={`https://www.google.com/maps?q=${content.latitude},${content.longitude}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View on Google Maps
-              </a>
-            </dd>
-          </>
-        )}
       </dl>
 
       {overview && (
@@ -120,6 +104,14 @@ async function DetailContent({ category, params }: Props) {
           <h2 className={styles.sectionTitle}>About</h2>
           <p className={styles.text}>{overview}</p>
         </section>
+      )}
+
+      {content.latitude !== null && content.longitude !== null && (
+        <LocationMap
+          latitude={content.latitude}
+          longitude={content.longitude}
+          title={title}
+        />
       )}
 
       <Suspense fallback={<p className={styles.missing}>Loading comments…</p>}>

@@ -87,3 +87,22 @@ export const missing = style({
   textAlign: 'center',
   color: vars.color.textMuted,
 });
+
+export const map = style({
+  display: 'block',
+  width: '100%',
+  height: '260px',
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: vars.radius.md,
+  background: vars.color.surface,
+});
+
+export const mapLinks = style({
+  display: 'flex',
+  justifyContent: 'space-between',
+  gap: vars.space.md,
+  marginTop: vars.space.sm,
+  fontSize: '0.8125rem',
+});
+
+export const credit = style({ color: vars.color.textMuted });
