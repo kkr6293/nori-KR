@@ -59,14 +59,15 @@ export const info = style({
   gridTemplateColumns: '96px 1fr',
   margin: `${vars.space.lg} 0`,
   padding: `0 ${vars.space.lg}`,
-  background: vars.color.surface,
+  background: vars.color.surfaceSubtle,
+  border: `1px solid ${vars.color.border}`,
   borderRadius: vars.radius.lg,
 });
 
 const row = {
   padding: `14px 0`,
   selectors: {
-    '&:nth-child(n+3)': { borderTop: `1px solid ${vars.color.divider}` },
+    '&:nth-child(n+3)': { borderTop: `1px solid ${vars.color.border}` },
   },
 };
 

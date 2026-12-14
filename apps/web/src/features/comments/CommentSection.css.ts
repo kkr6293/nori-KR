@@ -23,7 +23,7 @@ export const textarea = style({
   minHeight: 96,
   padding: vars.space.md,
   borderRadius: vars.radius.md,
-  border: '1px solid transparent',
+  border: `1px solid ${vars.color.border}`,
   background: vars.color.surface,
   fontSize: 16,
   lineHeight: 1.6,

@@ -19,9 +19,7 @@ export const card = style({
 
 export const media = style({
   position: 'relative',
-  margin: vars.space.sm,
   aspectRatio: '4 / 3',
-  borderRadius: vars.radius.md,
   overflow: 'hidden',
   background: vars.color.surfaceMuted,
 });
@@ -94,7 +92,7 @@ export const regionBadge = style([
 export const body = style({
   flex: 1,
   padding: `${vars.space.md} ${vars.space.md} ${vars.space.md}`,
-  background: vars.color.surfaceSubtle,
+  background: vars.color.surface,
   borderTop: `1px solid ${vars.color.divider}`,
   display: 'flex',
   flexDirection: 'column',

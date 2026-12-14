@@ -4,7 +4,7 @@ import { createGlobalTheme } from '@vanilla-extract/css';
 // 원칙: 색은 중립 회색 + 포인트색 하나, 상태색은 상태 표시에만 쓴다. 구분은 테두리보다 면 대비와 여백으로 한다.
 export const vars = createGlobalTheme(':root', {
   color: {
-    bg: '#f5f6f8',
+    bg: '#ffffff',
     surface: '#ffffff',
     surfaceMuted: '#eceef2',
     surfaceSubtle: '#f8f9fb',

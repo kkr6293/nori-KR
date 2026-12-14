@@ -33,7 +33,7 @@ export const input = style({
   minHeight: vars.size.control,
   padding: `0 ${vars.space.md}`,
   borderRadius: vars.radius.md,
-  border: '1px solid transparent',
+  border: `1px solid ${vars.color.border}`,
   background: vars.color.surface,
   fontSize: 16,
   fontFamily: 'inherit',
@@ -65,7 +65,7 @@ export const chip = style({
   minHeight: vars.size.chip,
   padding: `0 ${vars.space.md}`,
   borderRadius: vars.radius.pill,
-  background: vars.color.surface,
+  background: vars.color.surfaceMuted,
   fontSize: 15,
   fontWeight: 600,
   color: vars.color.textMuted,
@@ -99,7 +99,8 @@ export const skeletonCard = style({
 export const errorBox = style({
   padding: vars.space.lg,
   borderRadius: vars.radius.lg,
-  background: vars.color.surface,
+  background: vars.color.surfaceSubtle,
+  border: `1px solid ${vars.color.border}`,
   textAlign: 'center',
   color: vars.color.textMuted,
 });
