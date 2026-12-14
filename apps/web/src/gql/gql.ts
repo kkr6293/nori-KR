@@ -14,10 +14,16 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  query Health {\n    health\n  }\n": typeof types.HealthDocument,
+  '\n  query Contents(\n    $category: ContentCategory!\n    $q: String\n    $status: EventStatus\n    $limit: Int\n    $offset: Int\n  ) {\n    contents(\n      category: $category\n      q: $q\n      status: $status\n      limit: $limit\n      offset: $offset\n    ) {\n      totalCount\n      hasMore\n      items {\n        id\n        category\n        titleKo\n        titleEn\n        regionKo\n        regionEn\n        imageUrl\n        startDate\n        endDate\n        status\n      }\n    }\n  }\n': typeof types.ContentsDocument;
+  '\n  query Content($id: Int!) {\n    content(id: $id) {\n      id\n      category\n      titleKo\n      titleEn\n      overviewKo\n      overviewEn\n      addressKo\n      addressEn\n      regionKo\n      regionEn\n      imageUrl\n      latitude\n      longitude\n      startDate\n      endDate\n      status\n    }\n  }\n': typeof types.ContentDocument;
+  '\n  query Health {\n    health\n  }\n': typeof types.HealthDocument;
 };
 const documents: Documents = {
-    "\n  query Health {\n    health\n  }\n": types.HealthDocument,
+  '\n  query Contents(\n    $category: ContentCategory!\n    $q: String\n    $status: EventStatus\n    $limit: Int\n    $offset: Int\n  ) {\n    contents(\n      category: $category\n      q: $q\n      status: $status\n      limit: $limit\n      offset: $offset\n    ) {\n      totalCount\n      hasMore\n      items {\n        id\n        category\n        titleKo\n        titleEn\n        regionKo\n        regionEn\n        imageUrl\n        startDate\n        endDate\n        status\n      }\n    }\n  }\n':
+    types.ContentsDocument,
+  '\n  query Content($id: Int!) {\n    content(id: $id) {\n      id\n      category\n      titleKo\n      titleEn\n      overviewKo\n      overviewEn\n      addressKo\n      addressEn\n      regionKo\n      regionEn\n      imageUrl\n      latitude\n      longitude\n      startDate\n      endDate\n      status\n    }\n  }\n':
+    types.ContentDocument,
+  '\n  query Health {\n    health\n  }\n': types.HealthDocument,
 };
 
 /**
@@ -37,10 +43,25 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Health {\n    health\n  }\n"): (typeof documents)["\n  query Health {\n    health\n  }\n"];
+export function graphql(
+  source: '\n  query Contents(\n    $category: ContentCategory!\n    $q: String\n    $status: EventStatus\n    $limit: Int\n    $offset: Int\n  ) {\n    contents(\n      category: $category\n      q: $q\n      status: $status\n      limit: $limit\n      offset: $offset\n    ) {\n      totalCount\n      hasMore\n      items {\n        id\n        category\n        titleKo\n        titleEn\n        regionKo\n        regionEn\n        imageUrl\n        startDate\n        endDate\n        status\n      }\n    }\n  }\n',
+): (typeof documents)['\n  query Contents(\n    $category: ContentCategory!\n    $q: String\n    $status: EventStatus\n    $limit: Int\n    $offset: Int\n  ) {\n    contents(\n      category: $category\n      q: $q\n      status: $status\n      limit: $limit\n      offset: $offset\n    ) {\n      totalCount\n      hasMore\n      items {\n        id\n        category\n        titleKo\n        titleEn\n        regionKo\n        regionEn\n        imageUrl\n        startDate\n        endDate\n        status\n      }\n    }\n  }\n'];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  query Content($id: Int!) {\n    content(id: $id) {\n      id\n      category\n      titleKo\n      titleEn\n      overviewKo\n      overviewEn\n      addressKo\n      addressEn\n      regionKo\n      regionEn\n      imageUrl\n      latitude\n      longitude\n      startDate\n      endDate\n      status\n    }\n  }\n',
+): (typeof documents)['\n  query Content($id: Int!) {\n    content(id: $id) {\n      id\n      category\n      titleKo\n      titleEn\n      overviewKo\n      overviewEn\n      addressKo\n      addressEn\n      regionKo\n      regionEn\n      imageUrl\n      latitude\n      longitude\n      startDate\n      endDate\n      status\n    }\n  }\n'];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  query Health {\n    health\n  }\n',
+): (typeof documents)['\n  query Health {\n    health\n  }\n'];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
 }
 
-export type DocumentType<TDocumentNode extends DocumentNode<any, any>> = TDocumentNode extends DocumentNode<  infer TType,  any>  ? TType  : never;
+export type DocumentType<TDocumentNode extends DocumentNode<any, any>> =
+  TDocumentNode extends DocumentNode<infer TType, any> ? TType : never;
