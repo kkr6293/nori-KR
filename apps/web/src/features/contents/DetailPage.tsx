@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import type { ContentCategory } from '@/gql/graphql';
+import { CommentSection } from '@/features/comments/CommentSection';
 import { fetchContent } from './api';
 import { STATUS_LABEL, formatDateRange, pickText } from './format';
 import * as styles from './DetailPage.css';
@@ -120,6 +121,10 @@ async function DetailContent({ category, params }: Props) {
           <p className={styles.text}>{overview}</p>
         </section>
       )}
+
+      <Suspense fallback={<p className={styles.missing}>Loading comments…</p>}>
+        <CommentSection contentId={content.id} />
+      </Suspense>
     </>
   );
 }

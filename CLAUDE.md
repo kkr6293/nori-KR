@@ -42,6 +42,14 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 - 행사 상태 계산(`event-status.ts`)은 순수 함수다. 날짜 규칙을 바꾸면 `test/unit`도 함께 고친다.
 - 테스트는 `pnpm --filter api test`. `env/.env.test`가 없으면 vitest가 시작되지 않는다.
 
+## 댓글과 현재 사용자
+
+상세 댓글(조회·작성·삭제)은 구현됐고, Google 로그인은 아직 없다. 규칙은 [docs/API.md](docs/API.md)의 "댓글" 절.
+
+- 삭제는 작성자 본인 또는 관리자만. 수정 기능은 정책 미확정이라 만들지 않았다.
+- 현재 사용자는 **개발 전용 임시 방식**이다. API는 `x-dev-user-id` 헤더(`apps/api/src/auth/auth.service.ts`), 웹은 `DEV_COMMENT_USER_ID` 환경변수(`apps/web/src/lib/viewer.ts`). 운영에서는 항상 비로그인이다. 로그인 구현 시 이 두 파일만 세션 기반으로 교체한다.
+- GraphQL 리졸버에서 던진 예외는 `AllExceptionsFilter`가 `extensions.code`(`UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `BAD_REQUEST`)로 바꿔 준다.
+
 ## 웹 화면
 
 행사 목록(`/`), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/WEB.md](docs/WEB.md), 코드는 `apps/web/src`.

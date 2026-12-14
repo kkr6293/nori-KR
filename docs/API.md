@@ -56,6 +56,54 @@ query {
 
 없는 ID, 비공개 콘텐츠는 `null`이다.
 
+## 댓글
+
+상세 페이지의 댓글이다. 조회는 누구나, 작성은 회원만 할 수 있다.
+
+```graphql
+query {
+  comments(contentId: 1, limit: 10, offset: 0) {
+    totalCount
+    hasMore
+    items {
+      id
+      body
+      createdAt
+      canDelete # 요청한 사용자가 지울 수 있는지(본인 또는 관리자)
+      author {
+        displayName
+        pictureUrl
+      }
+    }
+  }
+}
+
+mutation {
+  createComment(contentId: 1, body: "Great place!") {
+    id
+    body
+    canDelete
+  }
+}
+mutation {
+  deleteComment(id: 1)
+}
+```
+
+| 규칙      | 내용                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| 조회      | 비로그인 가능. 최신순, 기본 10개(최대 50). 비공개·없는 콘텐츠는 빈 목록 |
+| 작성      | 회원만. 앞뒤 공백 제거 후 1~500자. 비공개·없는 콘텐츠는 `NOT_FOUND`     |
+| 삭제      | **작성자 본인 또는 관리자.** 그 외는 `FORBIDDEN`                        |
+| 수정      | 없음. 원본 명세에서 정책을 확인하지 못해 만들지 않았다                  |
+| 공개 정보 | 작성자의 표시 이름과 사진 URL만. 이메일은 노출하지 않는다               |
+
+오류는 `extensions.code`로 구분한다: `UNAUTHENTICATED`(로그인 필요), `FORBIDDEN`, `NOT_FOUND`, `BAD_REQUEST`(내용 검증 실패).
+
+### 현재 사용자 (임시 구현)
+
+Google 로그인이 아직 없어서, **개발 환경에서만** 요청 헤더 `x-dev-user-id: <회원 ID>`로 현재 회원을 지정한다. `NODE_ENV=production`에서는 이 헤더를 무시하고 항상 비로그인으로 취급한다. 로그인을 만들면 `apps/api/src/auth/auth.service.ts`의 `resolveViewer`만 세션 기반으로 바꾸면 된다.
+
 ## 정렬·필터 규칙
 
 | 대상                   | 규칙                                                             |
@@ -75,7 +123,7 @@ query {
 - **종료 행사를 목록에 보여줄지.** 원본에서 확인되지 않아 기본은 제외로 두고 `status: ENDED`로만 볼 수 있게 했다.
 - **검색 대상.** 제목과 시·도만 검색한다. 설명 본문, 주소 검색은 넣지 않았다.
 - **지역·테마 필터.** 상세 원본 확인 전이라 만들지 않았다.
-- **댓글 조회·작성.** 5단계(Google 로그인 + 댓글)에서 만든다.
+- **댓글 글자 수 상한(500자), 수정 기능 유무, 작성 빈도 제한.** 확정 전이다. 도배 방지(rate limit)는 아직 없다.
 
 ## 테스트
 
