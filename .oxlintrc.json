@@ -14,7 +14,10 @@
   "overrides": [
     {
       "files": ["apps/web/**/*.{ts,tsx}"],
-      "plugins": ["react", "nextjs", "jsx-a11y"]
+      "plugins": ["react", "nextjs", "jsx-a11y"],
+      "rules": {
+        "react/react-in-jsx-scope": "off"
+      }
     },
     {
       "files": ["apps/api/**/*.ts"],

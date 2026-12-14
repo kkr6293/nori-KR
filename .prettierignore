@@ -6,3 +6,4 @@ apps/api/src/prisma/contract.json
 apps/api/src/prisma/contract.d.ts
 apps/api/migrations
 apps/web/src/gql
+apps/web/next-env.d.ts

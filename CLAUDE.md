@@ -25,6 +25,31 @@
 - 배포: AWS ECR/ECS(이중화), 인프라는 Pulumi 코드로 관리
 - 위 목록에 없는 도구나 라이브러리를 임의로 추가하지 않는다. 필요하면 제안으로 남긴다.
 
+## 데이터 모델
+
+Content(여행지·행사) / User(Google 회원) / Comment 3개 테이블. 상세는 [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
+
+- 스키마 원본은 `apps/api/src/prisma/contract.prisma`. `contract.json`, `contract.d.ts`는 생성 파일이라 직접 수정하지 않는다.
+- Prisma 8은 기존 Prisma와 문법·API가 다르다. 쿼리는 `db.orm.public.<Model>`, 스키마 변경 후에는 `pnpm prisma:emit`을 실행한다. 작업 전에 `apps/api/node_modules/@prisma/orm-postgres/skills/prisma-8/SKILL.md`를 먼저 읽는다.
+- 행사 상태(예정/진행 중/종료)는 DB에 저장하지 않고 KST 날짜로 계산한다.
+- 로컬 DB 변경은 `prisma db update`, 샘플 데이터는 `pnpm db:seed`. DB를 초기화(reset/drop)하지 않는다.
+
+## 조회 API
+
+GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 쿼리 예시는 [docs/API.md](docs/API.md), 코드는 `apps/api/src/contents`.
+
+- 종료 행사는 기본 목록에서 제외(`status: ENDED`로만 조회). 팀 확정 전 임시 정책이다.
+- 행사 상태 계산(`event-status.ts`)은 순수 함수다. 날짜 규칙을 바꾸면 `test/unit`도 함께 고친다.
+- 테스트는 `pnpm --filter api test`. `env/.env.test`가 없으면 vitest가 시작되지 않는다.
+
+## 웹 화면
+
+행사 목록(`/`), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/WEB.md](docs/WEB.md), 코드는 `apps/web/src`.
+
+- Next.js는 기존 버전과 다르다(`cacheComponents`). 작업 전에 `apps/web/node_modules/next/dist/docs/`를 읽고, 요청 시점 값(`searchParams`, `params`, API 호출)은 `<Suspense>` 안쪽에서 읽는다.
+- GraphQL 쿼리를 바꾸면 API를 띄운 상태에서 `pnpm graphql-codegen`(apps/web)을 실행한다. `src/gql`은 생성물이라 직접 수정하지 않는다.
+- 스타일은 vanilla-extract. 색·간격은 `styles/tokens.css.ts`의 임시 토큰을 쓴다.
+
 ## 서비스 요약
 
 - 카테고리 2개: **여행지**(상시), **행사**(시작·종료일 있음)
