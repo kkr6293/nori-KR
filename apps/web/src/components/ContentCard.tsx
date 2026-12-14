@@ -5,7 +5,6 @@ import {
   formatDateRange,
   pickText,
 } from '@/features/contents/format';
-import { badge } from './ui.css';
 import * as styles from './ContentCard.css';
 
 export type ContentCardData = ContentsQuery['contents']['items'][number];
@@ -14,6 +13,7 @@ export function ContentCard({ item }: { item: ContentCardData }) {
   const href = `/${item.category === 'EVENT' ? 'events' : 'places'}/${item.id}`;
   const title = pickText(item.titleEn, item.titleKo) ?? '';
   const region = pickText(item.regionEn, item.regionKo);
+  const address = pickText(item.addressEn, item.addressKo);
   const dates = formatDateRange(item.startDate, item.endDate);
 
   return (
@@ -31,16 +31,21 @@ export function ContentCard({ item }: { item: ContentCardData }) {
         ) : (
           <div className={styles.placeholder}>No image</div>
         )}
-      </div>
-      <div className={styles.body}>
         {item.status && (
-          <span className={badge[item.status]}>
+          <span className={styles.statusBadge}>
+            <span
+              className={`${styles.dotBase} ${styles.dot[item.status]}`}
+              aria-hidden
+            />
             {STATUS_LABEL[item.status]}
           </span>
         )}
+        {region && <span className={styles.regionBadge}>{region}</span>}
+      </div>
+      <div className={styles.body}>
         <h3 className={styles.title}>{title}</h3>
         {dates && <p className={styles.meta}>{dates}</p>}
-        {region && <p className={styles.meta}>{region}</p>}
+        {address && <p className={styles.meta}>{address}</p>}
       </div>
     </Link>
   );

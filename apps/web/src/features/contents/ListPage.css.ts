@@ -3,7 +3,7 @@ import { vars } from '@/styles/tokens.css';
 import { buttonPrimary } from '@/components/ui.css';
 
 export const page = style({
-  maxWidth: 1080,
+  maxWidth: 1400,
   margin: '0 auto',
   padding: `${vars.space.lg} ${vars.space.md} ${vars.space.xl}`,
 });
@@ -87,7 +87,7 @@ export const summary = style({
 export const skeleton = style({
   display: 'grid',
   gap: `${vars.space.lg} ${vars.space.md}`,
-  gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
 });
 
 export const skeletonCard = style({

@@ -24,6 +24,8 @@ export const ContentsDocument = graphql(`
         titleEn
         regionKo
         regionEn
+        addressKo
+        addressEn
         imageUrl
         startDate
         endDate

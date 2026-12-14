@@ -10,7 +10,7 @@ export const header = style({
 });
 
 export const inner = style({
-  maxWidth: 1080,
+  maxWidth: 1400,
   margin: '0 auto',
   padding: `0 ${vars.space.md}`,
   height: 56,

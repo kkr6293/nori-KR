@@ -7,6 +7,7 @@ export const vars = createGlobalTheme(':root', {
     bg: '#f5f6f8',
     surface: '#ffffff',
     surfaceMuted: '#eceef2',
+    surfaceSubtle: '#f8f9fb',
     text: '#1a1d23',
     textMuted: '#596273',
     border: '#e3e6eb',

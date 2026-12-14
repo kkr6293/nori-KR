@@ -5,7 +5,7 @@ import { buttonSecondary } from '@/components/ui.css';
 export const grid = style({
   display: 'grid',
   gap: `${vars.space.lg} ${vars.space.md}`,
-  gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
   listStyle: 'none',
   padding: 0,
   margin: 0,
