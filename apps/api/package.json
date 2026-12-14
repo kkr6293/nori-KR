@@ -1,0 +1,78 @@
+{
+  "name": "api",
+  "version": "0.0.1",
+  "description": "",
+  "author": "",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#src/*": {
+      "types": "./src/*",
+      "default": "./dist/*"
+    },
+    "#test/*": "./test/*",
+    "#config": {
+      "types": "./src/config/index.ts",
+      "default": "./dist/config/index.js"
+    },
+    "#prisma/*": {
+      "types": "./src/prisma/*",
+      "default": "./dist/prisma/*"
+    },
+    "#constants": {
+      "types": "./src/common/constants/index.ts",
+      "default": "./dist/common/constants/index.js"
+    },
+    "#filters": {
+      "types": "./src/common/filters/index.ts",
+      "default": "./dist/common/filters/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "tsc-watch -p tsconfig.build.json --onSuccess \"node --env-file=./env/.env.development dist/main.js\"",
+    "build": "tsc -p tsconfig.build.json && node --input-type=module -e \"import fs from 'node:fs'; fs.mkdirSync('dist/prisma',{recursive:true}); fs.copyFileSync('src/prisma/contract.json','dist/prisma/contract.json')\"",
+    "start": "node --env-file=./env/.env.development dist/main.js",
+    "prisma:emit": "dotenv -e ./env/.env.development -- prisma contract emit",
+    "prisma:init": "dotenv -e ./env/.env.development -- prisma db init",
+    "prisma:init:test": "dotenv -e ./env/.env.test -- prisma db init",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run test/unit",
+    "test:integration": "vitest run test/integration",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+  },
+  "dependencies": {
+    "@apollo/server": "^6.0.0",
+    "@as-integrations/express5": "^2.0.0",
+    "@nestjs/apollo": "^14.2.2",
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/graphql": "^14.2.2",
+    "@nestjs/platform-express": "^12.0.1",
+    "@prisma/orm-family-sql": "8.0.0-rc.24",
+    "@prisma/orm-framework": "8.0.0-rc.24",
+    "@prisma/orm-postgres": "8.0.0-rc.24",
+    "@prisma/orm-target-postgres": "8.0.0-rc.24",
+    "@prisma/orm-toolchain": "8.0.0-rc.24",
+    "graphql": "^17.1.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "temporal-polyfill": "^1.0.9",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^12.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^7.0.0",
+    "@vitest/coverage-v8": "^4.1.2",
+    "dotenv-cli": "^11.1.0",
+    "prisma": "8.0.0-rc.34",
+    "supertest": "^7.0.0",
+    "tsc-watch": "^7.2.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2"
+  }
+}

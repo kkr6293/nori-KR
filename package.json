@@ -1,0 +1,18 @@
+{
+  "name": "Nori",
+  "private": true,
+  "packageManager": "pnpm@12.4.2",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14"
+  }
+}
