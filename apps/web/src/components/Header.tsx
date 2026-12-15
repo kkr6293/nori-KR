@@ -19,15 +19,16 @@ const TABS = [
   },
 ];
 
-// 첫 화면에서 이 거리(px)만큼 내려가면 투명 헤더가 흰 헤더로 바뀐다. 배너 높이에 맞춘 값이다.
-const SOLID_AFTER = 280;
+// 첫 화면에서 배너(화면 높이)를 거의 벗어나면 투명 헤더가 흰 헤더로 바뀐다.
+const HEADER_HEIGHT = 64;
 
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > SOLID_AFTER);
+    const update = () =>
+      setScrolled(window.scrollY > window.innerHeight - HEADER_HEIGHT);
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);

@@ -82,7 +82,6 @@ export const tab = style({
     '&[aria-current="page"]': {
       color: fg,
       fontWeight: 700,
-      boxShadow: `inset 0 -3px 0 ${accent}`,
     },
   },
 });

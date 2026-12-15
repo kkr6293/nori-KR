@@ -5,6 +5,7 @@ import {
   pickText,
 } from '@/features/contents/format';
 import { HeroCarousel, type HeroSlide } from './HeroCarousel';
+import { HeroCopy } from './HeroCopy';
 import * as styles from './Hero.css';
 
 const SLIDE_COUNT = 6;
@@ -23,7 +24,7 @@ export async function HeroBanner() {
           id: item.id,
           href: `/events/${item.id}`,
           title: pickText(item.titleEn, item.titleKo) ?? '',
-          kicker: [item.status && STATUS_LABEL[item.status], region]
+          status: [item.status && STATUS_LABEL[item.status], region]
             .filter(Boolean)
             .join(' · '),
           meta: formatDateRange(item.startDate, item.endDate),
@@ -44,10 +45,7 @@ export async function HeroBanner() {
 export function HeroFallback() {
   return (
     <section className={styles.hero} aria-label="Welcome">
-      <div className={styles.fallbackText}>
-        <p className={styles.kicker}>Nori</p>
-        <p className={styles.title}>Discover festivals and places in Korea</p>
-      </div>
+      <HeroCopy />
     </section>
   );
 }
