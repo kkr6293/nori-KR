@@ -6,17 +6,22 @@ import { useEffect, useState } from 'react';
 import { HeartIcon, SearchIcon, UserIcon } from './icons';
 import * as styles from './Header.css';
 
-const TABS = [
+// 상단 카테고리(한글). 화면이 있는 것은 축제(행사)·여행(여행지)뿐이다.
+// 나머지는 1차 범위가 확정되지 않아(CLAUDE.md 범위 규칙) 탭 자리만 두고 비활성으로 보여 준다.
+const TABS: {
+  label: string;
+  href?: string;
+  match?: (pathname: string) => boolean;
+}[] = [
   {
+    label: '축제',
     href: '/',
-    label: 'Events',
-    match: (p: string) => p === '/' || p.startsWith('/events'),
+    match: (p) => p === '/' || p.startsWith('/events'),
   },
-  {
-    href: '/places',
-    label: 'Places',
-    match: (p: string) => p.startsWith('/places'),
-  },
+  { label: '여행', href: '/places', match: (p) => p.startsWith('/places') },
+  { label: '커뮤니티' },
+  { label: '길찾기' },
+  { label: '도장깨기' },
 ];
 
 // 첫 화면에서 배너(화면 높이)를 거의 벗어나면 투명 헤더가 흰 헤더로 바뀐다.
@@ -53,17 +58,28 @@ export function Header() {
         <Link href="/" className={styles.logo}>
           Nori
         </Link>
-        <nav className={styles.nav} aria-label="Main">
-          {TABS.map((tab) => (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={styles.tab}
-              aria-current={tab.match(pathname) ? 'page' : undefined}
-            >
-              {tab.label}
-            </Link>
-          ))}
+        <nav className={styles.nav} aria-label="주요 카테고리">
+          {TABS.map((tab) =>
+            tab.href ? (
+              <Link
+                key={tab.label}
+                href={tab.href}
+                className={styles.tab}
+                aria-current={tab.match?.(pathname) ? 'page' : undefined}
+              >
+                {tab.label}
+              </Link>
+            ) : (
+              <span
+                key={tab.label}
+                className={styles.tab}
+                aria-disabled="true"
+                title="준비 중"
+              >
+                {tab.label}
+              </span>
+            ),
+          )}
         </nav>
         <div className={styles.actions}>
           <Link

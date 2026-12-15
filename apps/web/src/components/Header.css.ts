@@ -44,20 +44,26 @@ export const inner = style({
   maxWidth: 1400,
   margin: '0 auto',
   padding: `0 ${vars.space.md}`,
-  height: 64,
   display: 'grid',
   alignItems: 'center',
-  gap: vars.space.sm,
-  gridTemplateColumns: 'auto 1fr auto',
+  // 모바일: 첫 줄 로고·아이콘, 둘째 줄 카테고리(가로 스크롤)
+  gridTemplateColumns: '1fr auto',
+  gridTemplateAreas: '"logo actions" "nav nav"',
+  gridTemplateRows: '56px 44px',
   '@media': {
+    // 데스크톱: 한 줄
     '(min-width: 768px)': {
       gridTemplateColumns: '1fr auto 1fr',
+      gridTemplateAreas: '"logo nav actions"',
+      gridTemplateRows: '64px',
       gap: vars.space.lg,
     },
   },
 });
 
 export const logo = style({
+  gridArea: 'logo',
+  justifySelf: 'start',
   fontWeight: 800,
   fontSize: 24,
   letterSpacing: '-0.03em',
@@ -65,28 +71,47 @@ export const logo = style({
 });
 
 export const nav = style({
+  gridArea: 'nav',
   display: 'flex',
-  justifySelf: 'center',
   alignSelf: 'stretch',
+  minWidth: 0,
+  overflowX: 'auto',
+  scrollbarWidth: 'none',
+  // 첫 탭 글자가 로고와 같은 왼쪽 선에 오도록 탭 안쪽 여백만큼 당긴다.
+  marginLeft: `calc(${vars.space.sm} * -1)`,
+  '@media': {
+    '(min-width: 768px)': {
+      justifySelf: 'center',
+      marginLeft: 0,
+      overflowX: 'visible',
+    },
+  },
+  selectors: { '&::-webkit-scrollbar': { display: 'none' } },
 });
 
 // 탭: 선택된 탭은 글자색과 아래 막대로 표시한다.
 export const tab = style({
   display: 'flex',
+  flexShrink: 0,
   alignItems: 'center',
-  padding: `0 ${vars.space.md}`,
+  whiteSpace: 'nowrap',
+  padding: `0 ${vars.space.sm}`,
   fontWeight: 600,
   fontSize: 16,
   color: fgMuted,
+  '@media': { '(min-width: 768px)': { padding: `0 ${vars.space.md}` } },
   selectors: {
     '&[aria-current="page"]': {
       color: fg,
       fontWeight: 700,
     },
+    // 아직 화면이 없는 카테고리
+    '&[aria-disabled="true"]': { opacity: 0.6, cursor: 'default' },
   },
 });
 
 export const actions = style({
+  gridArea: 'actions',
   display: 'flex',
   justifySelf: 'end',
   alignItems: 'center',
