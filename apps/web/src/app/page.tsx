@@ -1,5 +1,4 @@
-import { Suspense } from 'react';
-import { HeroBanner, HeroSkeleton } from '@/features/home/HeroBanner';
+import { Hero } from '@/features/home/Hero';
 import { ListPage, type SearchParams } from '@/features/contents/ListPage';
 
 export default function EventsPage({
@@ -9,10 +8,7 @@ export default function EventsPage({
 }) {
   return (
     <>
-      {/* 배너는 요청 시점에 행사를 불러오므로 Suspense 안쪽에서 읽는다. */}
-      <Suspense fallback={<HeroSkeleton />}>
-        <HeroBanner />
-      </Suspense>
+      <Hero />
       <ListPage
         category="EVENT"
         basePath="/"

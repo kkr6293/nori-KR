@@ -1,7 +1,7 @@
 import { createVar, style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
-// 헤더 색은 이 변수로 바꾼다. 이미지 위에서는 흰색, 스크롤하면 기본 색.
+// 헤더 색은 이 변수로 바꾼다. 배너(밝은 회색) 위에서는 어두운 글자, 스크롤하면 흰 배경.
 const fg = createVar();
 const fgMuted = createVar();
 const accent = createVar();
@@ -23,9 +23,9 @@ export const stickyPosition = style({ position: 'sticky' });
 
 export const overlay = style({
   vars: {
-    [fg]: '#ffffff',
-    [fgMuted]: 'rgba(255, 255, 255, 0.78)',
-    [accent]: '#ffffff',
+    [fg]: vars.color.text,
+    [fgMuted]: vars.color.textMuted,
+    [accent]: vars.color.text,
   },
   background: 'transparent',
 });
