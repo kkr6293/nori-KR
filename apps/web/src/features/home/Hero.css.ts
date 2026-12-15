@@ -21,7 +21,7 @@ export const photo = style({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
-  objectPosition: '30% center',
+  objectPosition: '70% center',
   '@media': { '(min-width: 768px)': { objectPosition: 'center' } },
 });
 
@@ -30,7 +30,7 @@ export const shade = style({
   position: 'absolute',
   inset: 0,
   background: [
-    'linear-gradient(180deg, rgba(20, 24, 34, 0.35) 0%, rgba(20, 24, 34, 0) 160px)',
+    'linear-gradient(180deg, rgba(20, 24, 34, 0.5) 0%, rgba(20, 24, 34, 0) 200px)',
     'linear-gradient(0deg, rgba(20, 24, 34, 0.62) 0%, rgba(20, 24, 34, 0) 55%)',
     'linear-gradient(90deg, rgba(20, 24, 34, 0.3) 0%, rgba(20, 24, 34, 0) 55%)',
   ].join(', '),
