@@ -22,6 +22,15 @@ export function Hero() {
       aria-roledescription="carousel"
       aria-label="Welcome"
     >
+      {/* 이미지는 정적 파일이라 next/image 대신 기본 img를 쓴다(이미지 호스트 정책 확정 전). */}
+      {/* oxlint-disable-next-line nextjs/no-img-element */}
+      <img
+        src="/images/hero.jpg"
+        alt=""
+        className={styles.photo}
+        fetchPriority="high"
+      />
+      <div className={styles.shade} />
       <HeroCopy>
         <div className={styles.pager}>
           <span className={styles.counter} aria-live="polite">

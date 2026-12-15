@@ -4,19 +4,42 @@ import { vars } from '@/styles/tokens.css';
 // 배너 안쪽 콘텐츠를 1400px 컨테이너 가장자리에 맞추기 위한 좌우 여백
 const edge = 'max(20px, calc((100% - 1400px) / 2 + 16px))';
 
-// 배경은 밝은 회색 단색이다. 이미지는 아직 넣지 않는다.
+// 배경은 사진(public/images/hero.jpg)이 가득 채운다.
 export const hero = style({
   position: 'relative',
   height: '100svh',
   minHeight: 560,
   overflow: 'hidden',
-  color: vars.color.text,
-  background: '#e9ebef',
+  color: '#ffffff',
+  background: '#c9a77a',
+});
+
+// 배경 사진: 배너를 가득 채운다. 모바일은 N서울타워가 보이도록 왼쪽에 맞춘다.
+export const photo = style({
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  objectPosition: '30% center',
+  '@media': { '(min-width: 768px)': { objectPosition: 'center' } },
+});
+
+// 글자가 읽히도록 위(헤더)와 아래(문구)를 살짝 어둡게 덮는다.
+export const shade = style({
+  position: 'absolute',
+  inset: 0,
+  background: [
+    'linear-gradient(180deg, rgba(20, 24, 34, 0.35) 0%, rgba(20, 24, 34, 0) 160px)',
+    'linear-gradient(0deg, rgba(20, 24, 34, 0.62) 0%, rgba(20, 24, 34, 0) 55%)',
+    'linear-gradient(90deg, rgba(20, 24, 34, 0.3) 0%, rgba(20, 24, 34, 0) 55%)',
+  ].join(', '),
 });
 
 // 글 영역(왼쪽 아래): 작은 제목, 두 줄 문구, 설명, 페이지 이동
 export const copy = style({
   position: 'absolute',
+  zIndex: 1,
   left: 20,
   right: 20,
   bottom: 72,
@@ -38,7 +61,7 @@ export const kicker = style({
   fontSize: 14,
   fontWeight: 600,
   letterSpacing: '0.08em',
-  color: vars.color.textMuted,
+  opacity: 0.9,
 });
 
 export const headline = style({
@@ -51,7 +74,7 @@ export const headline = style({
 export const description = style({
   fontSize: 'clamp(14px, 1.3vw, 16px)',
   lineHeight: 1.6,
-  color: vars.color.textMuted,
+  opacity: 0.92,
 });
 
 // 왼쪽 아래 페이지 이동: 01 / 06  <  >
@@ -61,7 +84,7 @@ export const pager = style({
   gap: 2,
   padding: '4px 8px 4px 16px',
   borderRadius: vars.radius.pill,
-  background: 'rgba(0, 0, 0, 0.06)',
+  background: 'rgba(255, 255, 255, 0.22)',
   marginTop: vars.space.sm,
 });
 
@@ -72,7 +95,7 @@ export const counter = style({
   fontVariantNumeric: 'tabular-nums',
 });
 
-const hoverFill = 'rgba(0, 0, 0, 0.12)';
+const hoverFill = 'rgba(255, 255, 255, 0.32)';
 
 export const arrow = style({
   display: 'inline-flex',
