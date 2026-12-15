@@ -21,7 +21,7 @@ export const photo = style({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
-  objectPosition: '70% center',
+  objectPosition: '30% center',
   '@media': { '(min-width: 768px)': { objectPosition: 'center' } },
 });
 
@@ -31,8 +31,8 @@ export const shade = style({
   inset: 0,
   background: [
     'linear-gradient(180deg, rgba(20, 24, 34, 0.5) 0%, rgba(20, 24, 34, 0) 200px)',
-    'linear-gradient(0deg, rgba(20, 24, 34, 0.62) 0%, rgba(20, 24, 34, 0) 55%)',
-    'linear-gradient(90deg, rgba(20, 24, 34, 0.3) 0%, rgba(20, 24, 34, 0) 55%)',
+    'linear-gradient(0deg, rgba(20, 24, 34, 0.7) 0%, rgba(20, 24, 34, 0) 58%)',
+    'linear-gradient(90deg, rgba(20, 24, 34, 0.45) 0%, rgba(20, 24, 34, 0) 60%)',
   ].join(', '),
 });
 
@@ -40,6 +40,8 @@ export const shade = style({
 export const copy = style({
   position: 'absolute',
   zIndex: 1,
+  // 밝은 배경 위에서도 읽히도록 부드러운 그림자를 준다.
+  textShadow: '0 1px 14px rgba(0, 0, 0, 0.4)',
   left: 20,
   right: 20,
   bottom: 72,
