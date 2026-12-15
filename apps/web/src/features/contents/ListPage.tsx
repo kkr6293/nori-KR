@@ -73,7 +73,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
 
   return (
     <>
-      <search>
+      <search id="search">
         <form action={basePath} className={styles.search}>
           <input
             type="search"

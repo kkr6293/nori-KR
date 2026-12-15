@@ -11,6 +11,8 @@
 | `/events/[id]` | 행사 상세           | 다른 카테고리의 ID는 404 |
 | `/places/[id]` | 여행지 상세         |                          |
 
+- **첫 화면 배너(`/`만):** 전체 폭 이미지 배너. 진행 중인 행사 중 사진이 있는 최대 6개를 큰 이미지와 제목·기간·"View details"로 보여 주고, 오른쪽 아래 `<` `01 / 06` `>`로 넘긴다(자동 전환 없음). 불러오지 못하면 기본 문구 배너로 대체한다.
+- **헤더:** 로고, Events/Places 탭, 검색(목록의 검색창으로 이동)·찜·마이페이지 아이콘. 첫 화면에서는 배너 위에 겹치는 투명 헤더이고, 280px 이상 스크롤하면 흰 헤더로 바뀐다. 다른 화면은 처음부터 흰 헤더다. 찜과 마이페이지는 1차 범위가 확정되지 않아 **자리만 두고 비활성화**했다.
 - **목록:** 검색창(제목·시·도), 행사 상태 필터(Current & upcoming / Ongoing / Upcoming / Ended), 카드 그리드, "Show more".
 - **카드:** 대표 이미지(없으면 "No image"), 상태 배지, 영문 제목, 기간, 시·도.
 - **상세:** 이미지, 영문 제목과 국문 제목, 상태·기간·지역·주소, 지도 링크, 설명.
@@ -24,7 +26,8 @@
 ```
 src/
 ├── app/                      라우트 (page.tsx는 얇게, 화면은 features에서)
-├── components/               Header, ContentCard (공용)
+├── components/               Header, ContentCard, icons (공용)
+├── features/home/            첫 화면 배너(HeroBanner, HeroCarousel)
 ├── features/contents/        목록·상세 화면, GraphQL 문서, 데이터 호출, 날짜 포맷
 ├── gql/                      코드젠 생성물 (직접 수정 금지)
 ├── lib/graphql.ts            GraphQL 클라이언트

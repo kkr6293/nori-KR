@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { HeartIcon, SearchIcon, UserIcon } from './icons';
 import * as styles from './Header.css';
 
 const TABS = [
@@ -17,10 +19,35 @@ const TABS = [
   },
 ];
 
+// 첫 화면에서 이 거리(px)만큼 내려가면 투명 헤더가 흰 헤더로 바뀐다. 배너 높이에 맞춘 값이다.
+const SOLID_AFTER = 280;
+
 export function Header() {
   const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > SOLID_AFTER);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  // 첫 화면(행사 목록)만 배너 위에 겹치는 투명 헤더다.
+  const isHome = pathname === '/';
+  const transparent = isHome && !scrolled;
+  const searchHref = pathname.startsWith('/places')
+    ? '/places#search'
+    : '/#search';
+
   return (
-    <header className={styles.header}>
+    <header
+      className={[
+        styles.header,
+        isHome ? styles.fixedPosition : styles.stickyPosition,
+        transparent ? styles.overlay : styles.solid,
+      ].join(' ')}
+    >
       <div className={styles.inner}>
         <Link href="/" className={styles.logo}>
           Nori
@@ -37,6 +64,34 @@ export function Header() {
             </Link>
           ))}
         </nav>
+        <div className={styles.actions}>
+          <Link
+            href={searchHref}
+            className={styles.iconButton}
+            aria-label="Search"
+          >
+            <SearchIcon />
+          </Link>
+          {/* 찜하기와 마이페이지는 1차 범위가 확정되지 않아 자리만 두었다. */}
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label="Favorites (coming soon)"
+            title="Coming soon"
+            disabled
+          >
+            <HeartIcon />
+          </button>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label="My page (coming soon)"
+            title="Coming soon"
+            disabled
+          >
+            <UserIcon />
+          </button>
+        </div>
       </div>
     </header>
   );

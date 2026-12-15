@@ -19,6 +19,9 @@ globalStyle('a', { color: 'inherit', textDecoration: 'none' });
 globalStyle('img', { maxWidth: '100%', display: 'block' });
 globalStyle('h1, h2, h3, p', { margin: 0 });
 
+// 검색 아이콘으로 이동했을 때 고정 헤더에 가려지지 않게 한다.
+globalStyle('#search', { scrollMarginTop: 80 });
+
 // 키보드로 이동할 때 현재 위치가 보이도록 한다.
 globalStyle(':focus-visible', {
   outline: `3px solid ${vars.color.focus}`,
