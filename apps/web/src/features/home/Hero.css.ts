@@ -34,6 +34,12 @@ export const focusTower = style({
   '@media': { '(min-width: 768px)': { objectPosition: 'center' } },
 });
 
+// 가운데 건물이 보이게 한다.
+export const focusCenter = style({
+  objectPosition: '50% center',
+  '@media': { '(min-width: 768px)': { objectPosition: 'center' } },
+});
+
 export const focusWindow = style({
   objectPosition: '47% center',
   '@media': { '(min-width: 768px)': { objectPosition: 'center' } },

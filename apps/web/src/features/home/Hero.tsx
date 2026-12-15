@@ -9,6 +9,7 @@ import * as styles from './Hero.css';
 const SLIDES = [
   { src: '/images/hero.jpg', focus: styles.focusTower },
   { src: '/images/hero-2.jpg', focus: styles.focusWindow },
+  { src: '/images/hero-3.jpg', focus: styles.focusCenter },
 ];
 const PAGE_COUNT = SLIDES.length;
 
