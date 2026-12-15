@@ -81,7 +81,7 @@ export const kicker = style({
 });
 
 export const headline = style({
-  fontSize: 'clamp(28px, 4.6vw, 56px)',
+  fontSize: 'clamp(24px, 3.9vw, 48px)',
   fontWeight: 800,
   lineHeight: 1.25,
   letterSpacing: '-0.03em',

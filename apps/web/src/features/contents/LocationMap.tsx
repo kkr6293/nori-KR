@@ -26,7 +26,6 @@ export function LocationMap({ latitude, longitude, title }: Props) {
         >
           View on Google Maps
         </a>
-        <span className={styles.credit}>© OpenStreetMap contributors</span>
       </p>
     </section>
   );

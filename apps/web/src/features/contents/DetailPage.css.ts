@@ -124,5 +124,3 @@ export const mapLinks = style({
   marginTop: vars.space.sm,
   fontSize: '0.8125rem',
 });
-
-export const credit = style({ color: vars.color.textMuted });
