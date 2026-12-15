@@ -98,15 +98,14 @@ export const tab = style({
   padding: `0 ${vars.space.sm}`,
   fontWeight: 600,
   fontSize: 16,
+  // 모든 카테고리를 같은 연한 색으로 보여 준다. 현재 탭은 글자를 굵게만 한다.
   color: fgMuted,
+  opacity: 0.7,
   '@media': { '(min-width: 768px)': { padding: `0 ${vars.space.md}` } },
   selectors: {
-    '&[aria-current="page"]': {
-      color: fg,
-      fontWeight: 700,
-    },
+    '&[aria-current="page"]': { fontWeight: 700 },
     // 아직 화면이 없는 카테고리
-    '&[aria-disabled="true"]': { opacity: 0.6, cursor: 'default' },
+    '&[aria-disabled="true"]': { cursor: 'default' },
   },
 });
 

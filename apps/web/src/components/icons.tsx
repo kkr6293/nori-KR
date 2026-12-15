@@ -32,13 +32,13 @@ export const UserIcon = () => (
 );
 
 export const ChevronLeftIcon = () => (
-  <svg {...base} width={18} height={18}>
+  <svg {...base} width={14} height={14}>
     <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />
   </svg>
 );
 
 export const ChevronRightIcon = () => (
-  <svg {...base} width={18} height={18}>
+  <svg {...base} width={14} height={14}>
     <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
   </svg>
 );

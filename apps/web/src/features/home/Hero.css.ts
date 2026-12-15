@@ -4,7 +4,7 @@ import { vars } from '@/styles/tokens.css';
 // 배너 안쪽 콘텐츠를 1400px 컨테이너 가장자리에 맞추기 위한 좌우 여백
 const edge = 'max(20px, calc((100% - 1400px) / 2 + 16px))';
 
-// 배경은 사진(public/images/hero.jpg)이 가득 채운다.
+// 배경은 사진(public/images/hero*.jpg)이 가득 채운다. 페이지를 넘기면 사진이 서서히 바뀐다.
 export const hero = style({
   position: 'relative',
   height: '100svh',
@@ -14,14 +14,28 @@ export const hero = style({
   background: '#c9a77a',
 });
 
-// 배경 사진: 배너를 가득 채운다. 모바일은 N서울타워가 보이도록 왼쪽에 맞춘다.
+// 배경 사진: 배너를 가득 채운다. 현재 페이지의 사진만 보인다.
 export const photo = style({
   position: 'absolute',
   inset: 0,
   width: '100%',
   height: '100%',
   objectFit: 'cover',
+  opacity: 0,
+  transition: 'opacity 0.5s ease',
+});
+
+export const photoActive = style({ opacity: 1 });
+
+// 모바일에서 사진의 어느 부분을 보여 줄지(데스크톱은 가운데).
+// 탑 사진: N서울타워가 보이도록 왼쪽에 맞춘다. 창 사진: 가운데 창이 보이게 한다.
+export const focusTower = style({
   objectPosition: '30% center',
+  '@media': { '(min-width: 768px)': { objectPosition: 'center' } },
+});
+
+export const focusWindow = style({
+  objectPosition: '47% center',
   '@media': { '(min-width: 768px)': { objectPosition: 'center' } },
 });
 
@@ -84,27 +98,29 @@ export const pager = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: 2,
-  padding: '4px 8px 4px 16px',
+  padding: '2px 6px 2px 12px',
   borderRadius: vars.radius.pill,
   background: 'rgba(255, 255, 255, 0.22)',
-  marginTop: vars.space.sm,
+  // 문구와의 간격. 글 영역이 아래 기준이라 이 값을 키우면 문구만 위로 올라간다.
+  marginTop: vars.space.lg,
 });
 
 export const counter = style({
-  marginRight: 6,
-  fontSize: 14,
+  marginRight: 4,
+  fontSize: 13,
   fontWeight: 600,
   fontVariantNumeric: 'tabular-nums',
 });
 
+// 두 버튼 모두 마우스를 올렸을 때만 배경이 나온다.
 const hoverFill = 'rgba(255, 255, 255, 0.32)';
 
 export const arrow = style({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: 36,
-  height: 36,
+  width: 28,
+  height: 28,
   padding: 0,
   border: 0,
   borderRadius: '50%',
@@ -113,6 +129,3 @@ export const arrow = style({
   cursor: 'pointer',
   selectors: { '&:hover': { background: hoverFill } },
 });
-
-// 다음(>) 버튼은 마우스를 올렸을 때의 배경을 기본으로 보여 준다.
-export const arrowNext = style({ background: hoverFill });
