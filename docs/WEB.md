@@ -72,7 +72,7 @@ pnpm graphql-codegen
 - **연장:** `proxy.ts`가 발급 후 하루 지난 토큰을 API에서 새 토큰으로 바꿔 쿠키를 갱신한다(하루 1회).
 - **헤더·댓글:** 비로그인이면 헤더 사용자 아이콘과 댓글 영역의 로그인 링크가 `/login`으로 간다. 로그인하면 헤더 `AccountMenu`가 이름, Log out, Delete account(확인 후 탈퇴, AUTH-03)를 보여 준다. 댓글은 회원이 바뀌면 목록을 새로 만든다.
 - **설정:** `apps/web/.env.local`에 `GOOGLE_CLIENT_ID`(공개 값). 비밀값(`GOOGLE_CLIENT_SECRET`)은 API에만 둔다. 없으면 로그인 화면에 "Login is not available right now."가 나온다.
-- **개발 전용 임시 사용자:** `GOOGLE_CLIENT_ID`가 없는 개발 환경에서만 `.env.local`의 `DEV_COMMENT_USER_ID`(1=관리자, 2=일반 회원, `pnpm --filter api db:seed` 기준)로 로그인한 것처럼 동작한다. Google 설정을 넣으면 꺼진다. 변경 후 웹 개발 서버를 다시 시작한다.
+- **개발 전용 임시 사용자:** `GOOGLE_CLIENT_ID`가 없는 개발 환경에서만 `.env.local`의 `DEV_COMMENT_USER_ID`(1=관리자, 2=일반 회원, `pnpm --filter api db:seed` 기준)로 로그인한 것처럼 동작한다. Google 설정을 넣으면 꺼진다. 이 상태에서도 Log out을 누르면 개발 전용 쿠키(`nori_dev_logout`, 브라우저를 닫으면 사라지는 세션 쿠키)로 비로그인이 되어 로그인 화면을 볼 수 있다. **Delete account는 시드 회원을 실제로 지우므로 누르지 않는다.** `.env.local` 변경 후에는 웹 개발 서버를 다시 시작한다.
 - **확인 범위:** 토큰 발급·검증, 코드 교환 이후 처리, 탈퇴, 연장, 헤더 메뉴, 댓글 작성은 임시 회원과 직접 만든 토큰으로 확인했다. **실제 Google 동의 화면을 거치는 로그인은 클라이언트 발급 전이라 아직 시험하지 못했다.**
 
 ## 디자인 원칙 (임시)

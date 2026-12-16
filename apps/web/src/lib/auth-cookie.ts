@@ -10,6 +10,10 @@ export const tokenCookieOptions = {
   maxAge: TOKEN_MAX_AGE_SECONDS,
 };
 
+// 개발 전용: 임시 회원(DEV_COMMENT_USER_ID)으로 로그인된 상태에서 Log out을 누르면 이 쿠키를 둔다.
+// 브라우저를 닫으면(세션 쿠키) 다시 임시 회원으로 돌아간다. 운영에서는 쓰이지 않는다.
+export const DEV_LOGOUT_COOKIE = 'nori_dev_logout';
+
 // Google 로그인 중 잠깐만 쓰는 쿠키(CSRF 방지용 state와 돌아갈 주소)
 export const OAUTH_COOKIE = 'nori_oauth';
 export const OAUTH_COOKIE_PATH = '/auth/google';

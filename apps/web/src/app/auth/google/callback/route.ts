@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import {
+  DEV_LOGOUT_COOKIE,
   OAUTH_COOKIE,
   OAUTH_COOKIE_PATH,
   TOKEN_COOKIE,
@@ -56,5 +57,6 @@ export async function GET(request: NextRequest) {
 
   const response = done(returnTo);
   response.cookies.set(TOKEN_COOKIE, token, tokenCookieOptions);
+  response.cookies.delete(DEV_LOGOUT_COOKIE);
   return response;
 }
