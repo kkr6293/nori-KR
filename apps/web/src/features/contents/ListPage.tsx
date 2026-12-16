@@ -48,8 +48,13 @@ type Props = {
 export function ListPage(props: Props) {
   return (
     <main className={styles.page}>
-      <h1 className={styles.heading}>{props.title}</h1>
-      <p className={styles.sub}>{props.description}</p>
+      <header className={styles.intro}>
+        <p className={styles.eyebrow}>
+          {props.category === 'EVENT' ? "What's on" : 'Where to go'}
+        </p>
+        <h1 className={styles.heading}>{props.title}</h1>
+        <p className={styles.sub}>{props.description}</p>
+      </header>
       <Suspense fallback={<ListSkeleton />}>
         <ListContent {...props} />
       </Suspense>
@@ -75,24 +80,6 @@ async function ListContent({ category, basePath, searchParams }: Props) {
 
   return (
     <>
-      <search id="search">
-        <form action={basePath} className={styles.search}>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q ?? ''}
-            placeholder="Search by name or region"
-            aria-label="Search"
-            maxLength={100}
-            className={styles.input}
-          />
-          {status && <input type="hidden" name="status" value={status} />}
-          <button type="submit" className={styles.submit}>
-            Search
-          </button>
-        </form>
-      </search>
-
       <FilterLayout
         summary={`${page.totalCount} ${page.totalCount === 1 ? 'result' : 'results'}${q ? ` for “${q}”` : ''}`}
         filters={

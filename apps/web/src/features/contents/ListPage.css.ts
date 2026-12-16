@@ -1,50 +1,46 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
-import { buttonPrimary } from '@/components/ui.css';
 
 export const page = style({
   maxWidth: 1400,
   margin: '0 auto',
-  padding: `${vars.space.lg} ${vars.space.md} ${vars.space.xl}`,
+  padding: `${vars.space.xl} ${vars.space.md} ${vars.space.xl}`,
 });
 
-export const heading = style({
-  fontSize: 28,
-  fontWeight: 800,
-  letterSpacing: '-0.03em',
-  lineHeight: 1.3,
-});
-
-export const sub = style({
-  color: vars.color.textMuted,
-  marginTop: vars.space.sm,
-  marginBottom: vars.space.lg,
-});
-
-export const search = style({
+// 가운데 정렬한 섹션 머리말: 작은 영문 라벨, 큰 제목, 옅은 설명. 위(배너)와 아래(목록) 여백을 넉넉히 둔다.
+export const intro = style({
   display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
   gap: vars.space.sm,
-  marginBottom: vars.space.md,
-});
-
-export const input = style({
-  flex: 1,
-  minWidth: 0,
-  minHeight: vars.size.control,
-  padding: `0 ${vars.space.md}`,
-  borderRadius: vars.radius.md,
-  border: `1px solid ${vars.color.border}`,
-  background: vars.color.surface,
-  fontSize: 16,
-  fontFamily: 'inherit',
-  color: 'inherit',
-  selectors: {
-    '&::placeholder': { color: vars.color.textMuted },
-    '&:focus': { borderColor: vars.color.focus, outline: 'none' },
+  padding: `${vars.space.xl} 0`,
+  textAlign: 'center',
+  '@media': {
+    '(min-width: 768px)': { padding: '96px 0 64px' },
   },
 });
 
-export const submit = buttonPrimary;
+export const eyebrow = style({
+  fontSize: 14,
+  fontWeight: 700,
+  letterSpacing: '0.04em',
+  textTransform: 'uppercase',
+});
+
+export const heading = style({
+  fontSize: 32,
+  fontWeight: 800,
+  letterSpacing: '-0.03em',
+  lineHeight: 1.3,
+  '@media': { '(min-width: 768px)': { fontSize: 44 } },
+});
+
+export const sub = style({
+  maxWidth: 640,
+  color: vars.color.textMuted,
+  fontSize: 16,
+  lineHeight: 1.6,
+});
 
 export const skeleton = style({
   display: 'grid',
