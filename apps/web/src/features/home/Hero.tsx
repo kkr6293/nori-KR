@@ -7,9 +7,9 @@ import * as styles from './Hero.css';
 
 // 배너 페이지(사진). 페이지 수는 이 배열의 길이다. 문구는 모든 페이지에서 같다.
 const SLIDES = [
-  { src: '/images/hero.jpg', focus: styles.focusTower },
-  { src: '/images/hero-2.jpg', focus: styles.focusWindow },
   { src: '/images/hero-3.jpg', focus: styles.focusCenter },
+  { src: '/images/hero-2.jpg', focus: styles.focusWindow },
+  { src: '/images/hero.jpg', focus: styles.focusTower },
 ];
 const PAGE_COUNT = SLIDES.length;
 

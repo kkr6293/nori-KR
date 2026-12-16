@@ -78,7 +78,7 @@ export const nav = style({
   overflowX: 'auto',
   scrollbarWidth: 'none',
   // 첫 탭 글자가 로고와 같은 왼쪽 선에 오도록 탭 안쪽 여백만큼 당긴다.
-  marginLeft: `calc(${vars.space.sm} * -1)`,
+  marginLeft: `calc(${vars.space.xs} * -1)`,
   '@media': {
     '(min-width: 768px)': {
       justifySelf: 'center',
@@ -95,13 +95,16 @@ export const tab = style({
   flexShrink: 0,
   alignItems: 'center',
   whiteSpace: 'nowrap',
-  padding: `0 ${vars.space.sm}`,
+  // 모바일은 영문 카테고리 5개가 한 줄에 다 보이도록 글자와 간격을 줄인다.
+  padding: `0 ${vars.space.xs}`,
   fontWeight: 600,
-  fontSize: 16,
+  fontSize: 14,
   // 모든 카테고리를 같은 연한 색으로 보여 준다. 현재 탭은 글자를 굵게만 한다.
   color: fgMuted,
   opacity: 0.7,
-  '@media': { '(min-width: 768px)': { padding: `0 ${vars.space.md}` } },
+  '@media': {
+    '(min-width: 768px)': { padding: `0 ${vars.space.md}`, fontSize: 16 },
+  },
   selectors: {
     '&[aria-current="page"]': { fontWeight: 700 },
     // 아직 화면이 없는 카테고리
