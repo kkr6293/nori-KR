@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import type { CommentsQuery } from '@/gql/graphql';
+import { LoginLink, PUBLIC_PROFILE_NOTICE } from '@/features/auth/LoginLink';
 import { loadMoreComments, removeComment, submitComment } from './actions';
 import * as styles from './CommentSection.css';
 
@@ -95,9 +96,19 @@ export function CommentList({
         />
         <div className={styles.formFooter}>
           <span className={styles.hint}>
-            {canPost
-              ? `${draft.length}/${MAX_LENGTH}`
-              : 'Only logged-in members can comment.'}
+            {canPost ? (
+              `${draft.length}/${MAX_LENGTH}`
+            ) : (
+              <>
+                Only logged-in members can comment.{' '}
+                <LoginLink className={styles.loginLink}>
+                  Log in with Google
+                </LoginLink>
+                <span className={styles.loginNotice}>
+                  {PUBLIC_PROFILE_NOTICE}
+                </span>
+              </>
+            )}
           </span>
           <button
             type="submit"

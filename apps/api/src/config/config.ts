@@ -9,6 +9,11 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().optional().default(''),
   // TourAPI 수집(sync:tourapi)에만 필요하다. 없으면 수집만 실행할 수 없다.
   TOURAPI_KEY: z.string().optional(),
+  // 로그인 토큰 서명용 비밀값(32자 이상). 없으면 토큰 로그인을 쓸 수 없다.
+  AUTH_TOKEN_SECRET: z.string().min(32).optional(),
+  // Google OAuth 클라이언트. 없으면 Google 로그인을 쓸 수 없다.
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
 });
 
 const parseEnvironment = () => {
@@ -19,6 +24,9 @@ const parseEnvironment = () => {
       DATABASE_URL: process.env.DATABASE_URL,
       CORS_ORIGINS: process.env.CORS_ORIGINS,
       TOURAPI_KEY: process.env.TOURAPI_KEY,
+      AUTH_TOKEN_SECRET: process.env.AUTH_TOKEN_SECRET || undefined,
+      GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || undefined,
+      GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || undefined,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

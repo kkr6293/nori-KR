@@ -13,7 +13,7 @@ export async function fetchComments(contentId: number, offset = 0) {
   const data = await graphqlClient.request(
     CommentsDocument,
     { contentId, limit: COMMENT_PAGE_SIZE, offset },
-    viewerHeaders(),
+    await viewerHeaders(),
   );
   return data.comments;
 }
@@ -22,13 +22,17 @@ export async function createComment(contentId: number, body: string) {
   const data = await graphqlClient.request(
     CreateCommentDocument,
     { contentId, body },
-    viewerHeaders(),
+    await viewerHeaders(),
   );
   return data.createComment;
 }
 
 export async function deleteComment(id: number) {
-  await graphqlClient.request(DeleteCommentDocument, { id }, viewerHeaders());
+  await graphqlClient.request(
+    DeleteCommentDocument,
+    { id },
+    await viewerHeaders(),
+  );
 }
 
 // API가 돌려준 오류 메시지를 사용자에게 보여 줄 문장으로 바꾼다.

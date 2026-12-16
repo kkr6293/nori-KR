@@ -1,6 +1,6 @@
 'use server';
 
-import { hasViewer } from '@/lib/viewer';
+import { fetchMe } from '@/features/auth/api';
 import {
   createComment,
   deleteComment,
@@ -36,7 +36,8 @@ export async function submitComment(
   if (!isId(contentId) || typeof body !== 'string') {
     return { ok: false, error: 'Invalid request.' };
   }
-  if (!hasViewer()) return { ok: false, error: 'Please log in to comment.' };
+  if (!(await fetchMe()))
+    return { ok: false, error: 'Please log in to comment.' };
   try {
     return { ok: true, data: await createComment(contentId, body) };
   } catch (e) {

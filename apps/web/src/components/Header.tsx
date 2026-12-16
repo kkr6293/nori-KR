@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { HeartIcon, SearchIcon, UserIcon } from './icons';
+import { AccountMenu, type AccountMe } from './AccountMenu';
+import { HeartIcon, SearchIcon } from './icons';
 import * as styles from './Header.css';
 
 // 상단 카테고리(한글). 화면이 있는 것은 축제(행사)·여행(여행지)뿐이다.
@@ -27,7 +28,7 @@ const TABS: {
 // 첫 화면에서 배너(화면 높이)를 거의 벗어나면 투명 헤더가 흰 헤더로 바뀐다.
 const HEADER_HEIGHT = 64;
 
-export function Header() {
+export function Header({ me }: { me: AccountMe | null }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -89,7 +90,7 @@ export function Header() {
           >
             <SearchIcon />
           </Link>
-          {/* 찜하기와 마이페이지는 1차 범위가 확정되지 않아 자리만 두었다. */}
+          {/* 찜하기는 1차 범위가 확정되지 않아 자리만 두었다. */}
           <button
             type="button"
             className={styles.iconButton}
@@ -99,15 +100,7 @@ export function Header() {
           >
             <HeartIcon />
           </button>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label="My page (coming soon)"
-            title="Coming soon"
-            disabled
-          >
-            <UserIcon />
-          </button>
+          <AccountMenu me={me} />
         </div>
       </div>
     </header>

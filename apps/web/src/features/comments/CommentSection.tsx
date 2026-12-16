@@ -1,4 +1,4 @@
-import { hasViewer } from '@/lib/viewer';
+import { fetchMe } from '@/features/auth/api';
 import { fetchComments } from './api';
 import { CommentList } from './CommentList';
 import * as styles from './CommentSection.css';
@@ -18,14 +18,18 @@ export async function CommentSection({ contentId }: { contentId: number }) {
     );
   }
 
+  // 로그인·로그아웃·탈퇴로 회원이 바뀌면 목록을 새로 만든다(작성자 전용 삭제 버튼, 탈퇴한 회원의 댓글 반영).
+  const me = await fetchMe();
+
   return (
     <section className={styles.section}>
       <CommentList
+        key={me?.id ?? 'visitor'}
         contentId={contentId}
         initialItems={page.items}
         initialTotal={page.totalCount}
         initialHasMore={page.hasMore}
-        canPost={hasViewer()}
+        canPost={me !== null}
       />
     </section>
   );

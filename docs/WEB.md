@@ -56,23 +56,23 @@ pnpm graphql-codegen
 
 ## 아직 없는 것
 
-- 로그인 버튼과 로그인 후 상세로 복귀. 로그인 전에는 댓글 폼이 비활성화되고 안내 문구만 나온다.
 - **지도:** 상세 하단 "Location"에 **키가 필요 없는 구글지도 임베드**(`LocationMap.tsx`, `map-url.ts`)를 보여 주고 "View on Google Maps" 링크를 함께 둔다. **이 주소(`maps.google.com/maps?...&output=embed`)는 구글이 문서로 보장하는 공식 방식이 아니라 바뀌거나 막힐 수 있다.** 공급자는 팀 확정 전이고, 정식 공개 전에는 공식 Maps Embed API(키·결제 계정 필요, 무료)로 옮기는 것을 검토한다. 옮길 때는 두 파일만 바꾸면 된다. 좌표가 없거나 한국 범위(위도 32~39.5, 경도 123.5~132.5) 밖이면 지도 섹션을 그리지 않는다(원본에 필리핀 해상 좌표 등 오류 데이터가 약 15건 있다). 영어(`hl=en`)로 표시하며, 로딩에 몇 초 걸릴 수 있다.
 - 이미지: 호스트가 확정되지 않아 `next/image` 대신 기본 `<img>`를 쓴다.
 - 디자인: 기준 화면과 공통 디자인 시스템 전. 태블릿·폴더블 대응은 하지 않았다.
 - 메타데이터: 상세 페이지별 제목·OG 정보는 없다.
 - 브라우저 자동 테스트는 없다. 동작은 수동으로 확인했다.
 
-## 댓글 확인용 임시 사용자
+## 로그인 (Google)
 
-로그인이 없어서 댓글 작성·삭제를 시험하려면 `apps/web/.env.local`에 현재 회원을 지정한다. (gitignore 대상, 개발 환경에서만 동작)
+규칙과 설정은 [API.md의 "로그인"](API.md). 웹 쪽 구성은 다음과 같다.
 
-```
-DEV_COMMENT_USER_ID=2
-```
-
-- 회원 ID는 `pnpm --filter api db:seed` 결과 기준으로 1이 관리자, 2가 일반 회원이다. 설정을 지우면 비로그인 상태가 된다.
-- 변경 후에는 웹 개발 서버를 다시 시작한다.
+- **흐름:** 헤더 사용자 아이콘 또는 댓글 영역의 "Log in with Google" → `/auth/google`(`app/auth/google/route.ts`)이 state 쿠키를 두고 Google 동의 화면으로 이동 → `/auth/google/callback`이 state를 확인하고 API `loginWithGoogle`로 코드를 토큰으로 바꿔 **httpOnly 쿠키 `nori_token`(30일)**에 저장 → **로그인 전에 보던 화면으로 복귀**(`returnTo`, 같은 사이트 경로만 허용).
+- **쿠키는 웹 도메인에 둔다.** 프론트(Vercel)와 API(AWS)의 도메인이 달라도 동작하도록, 웹 서버가 쿠키를 읽어 API에 `Authorization` 헤더로 보낸다(`lib/viewer.ts`).
+- **연장:** `proxy.ts`가 발급 후 하루 지난 토큰을 API에서 새 토큰으로 바꿔 쿠키를 갱신한다(하루 1회).
+- **화면:** 헤더 `AccountMenu`(비로그인: Google 버튼 + "이름·사진이 댓글에 공개된다" 안내(AUTH-04) / 로그인: 이름, Log out, Delete account(확인 후 탈퇴, AUTH-03)). 로그인 실패(`?login=failed`)는 메뉴에 문구로 보여 준다. 댓글은 회원이 바뀌면 목록을 새로 만든다.
+- **설정:** `apps/web/.env.local`에 `GOOGLE_CLIENT_ID`(공개 값). 비밀값(`GOOGLE_CLIENT_SECRET`)은 API에만 둔다. 없으면 로그인 시도 시 "Login is not available right now."가 나온다.
+- **개발 전용 임시 사용자:** `GOOGLE_CLIENT_ID`가 없는 개발 환경에서만 `.env.local`의 `DEV_COMMENT_USER_ID`(1=관리자, 2=일반 회원, `pnpm --filter api db:seed` 기준)로 로그인한 것처럼 동작한다. Google 설정을 넣으면 꺼진다. 변경 후 웹 개발 서버를 다시 시작한다.
+- **확인 범위:** 토큰 발급·검증, 코드 교환 이후 처리, 탈퇴, 연장, 헤더 메뉴, 댓글 작성은 임시 회원과 직접 만든 토큰으로 확인했다. **실제 Google 동의 화면을 거치는 로그인은 클라이언트 발급 전이라 아직 시험하지 못했다.**
 
 ## 디자인 원칙 (임시)
 

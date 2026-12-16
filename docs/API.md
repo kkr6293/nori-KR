@@ -100,9 +100,38 @@ mutation {
 
 오류는 `extensions.code`로 구분한다: `UNAUTHENTICATED`(로그인 필요), `FORBIDDEN`, `NOT_FOUND`, `BAD_REQUEST`(내용 검증 실패).
 
-### 현재 사용자 (임시 구현)
+## 로그인 (Google, 토큰 방식)
 
-Google 로그인이 아직 없어서, **개발 환경에서만** 요청 헤더 `x-dev-user-id: <회원 ID>`로 현재 회원을 지정한다. `NODE_ENV=production`에서는 이 헤더를 무시하고 항상 비로그인으로 취급한다. 로그인을 만들면 `apps/api/src/auth/auth.service.ts`의 `resolveViewer`만 세션 기반으로 바꾸면 된다.
+Google 로그인은 구현됐다. 결정 기록은 [PLAN.md 11장](PLAN.md). **Google OAuth 클라이언트를 발급받아야 실제로 로그인된다**(아래 "설정").
+
+| 작업    | GraphQL                              | 설명                                                                                                        |
+| ------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 내 정보 | `me`                                 | 비로그인이면 `null`. `id`, `displayName`, `pictureUrl`, `isAdmin`, `renewedToken`(갱신할 때가 됐을 때만 값) |
+| 로그인  | `loginWithGoogle(code, redirectUri)` | Google 인가 코드를 서버에서 Google에 확인하고, 회원을 만들거나 갱신한 뒤 토큰을 돌려준다                    |
+| 탈퇴    | `deleteAccount`                      | 로그인 필요. 회원 정보와 본인 댓글을 삭제(외래키 cascade)한다. 같은 토큰은 바로 무효가 된다                 |
+
+- **토큰:** `Authorization: Bearer <토큰>`. HS256으로 서명한 값(`apps/api/src/auth/token.ts`, 새 라이브러리 없이 `node:crypto`)이고 회원 ID와 발급·만료 시각만 담는다. 유효 기간 30일.
+- **요청마다 DB 확인:** 토큰이 유효해도 회원이 아직 있는지, 역할이 무엇인지 DB에서 다시 읽는다. 그래서 탈퇴·관리자 지정이 바로 반영된다.
+- **"이용 시 30일 연장":** 발급 후 하루가 지난 토큰으로 `me`를 부르면 새 토큰(`renewedToken`)을 준다. 웹 `proxy.ts`가 하루에 한 번 받아 쿠키를 바꾼다.
+- **저장 정보:** Google ID, 이메일, 표시 이름, 프로필 사진 URL뿐이다(`me`와 댓글에는 이메일을 내보내지 않는다).
+- **Google 응답 확인:** 코드 교환 응답의 `id_token`에서 발급 대상(aud)·발급자(iss)·만료·이메일 확인 여부를 검사한다. Google 서버에서 TLS로 직접 받은 값이라 서명 검증은 생략한다(Google 문서 기준).
+- **한계(알아둘 것):** 토큰 방식이라 **로그아웃해도 이미 발급된 토큰은 만료 전까지 유효**하다(브라우저에서는 쿠키가 지워진다). 탈퇴는 회원 존재를 매번 확인하므로 즉시 무효다. 토큰을 훔친 사람을 강제로 로그아웃시키려면 리프레시 토큰 DB 저장 같은 장치가 더 필요하다(미정).
+
+### 설정 (환경변수)
+
+| 위치                            | 변수                                       | 설명                                                                      |
+| ------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
+| `apps/api/env/.env.development` | `AUTH_TOKEN_SECRET`                        | 토큰 서명용 32자 이상 무작위 값. 로컬은 생성해 둠(`openssl rand -hex 32`) |
+| `apps/api/env/.env.development` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console에서 발급. 비밀값은 API에만 둔다                      |
+| `apps/web/.env.local`           | `GOOGLE_CLIENT_ID`                         | 같은 클라이언트 ID(공개 값). 동의 화면 주소를 만들 때 쓴다                |
+| `apps/web/.env.local`           | `APP_ORIGIN`(선택)                         | 사이트 주소. 프록시 뒤에서 주소가 달라질 때만 지정                        |
+
+- Google Cloud Console의 "승인된 리디렉션 URI"에 `http://localhost:3000/auth/google/callback`(운영은 실제 도메인)을 등록한다.
+- 키·비밀값은 채팅·코드·문서에 적지 않는다. 변수가 없으면 로그인은 "not available"로 표시된다.
+
+### 개발 전용 임시 사용자
+
+웹에 `GOOGLE_CLIENT_ID`가 없는 **개발 환경에서만** 요청 헤더 `x-dev-user-id: <회원 ID>`(웹은 `DEV_COMMENT_USER_ID`)로 현재 회원을 지정할 수 있다. 운영(`NODE_ENV=production`)에서는 항상 무시한다. Google 설정을 넣으면 웹 쪽 임시 사용자는 꺼진다.
 
 ## 정렬·필터 규칙
 

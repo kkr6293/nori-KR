@@ -1,10 +1,17 @@
-// 임시 구현: Google 로그인이 아직 없어서, 개발 환경에서만 환경변수로 "현재 회원"을 지정한다.
-// (apps/web/.env.local 에 DEV_COMMENT_USER_ID=<회원 ID>) 운영에서는 항상 비로그인이다.
-// 로그인·세션을 만들면 이 파일을 세션 기반으로 교체한다.
-export function viewerHeaders(): Record<string, string> {
+import { cookies } from 'next/headers';
+import { TOKEN_COOKIE } from './auth-cookie';
+
+// API 요청에 붙일 "현재 회원" 헤더. 요청 시점 값(쿠키)을 읽으므로 <Suspense> 안쪽에서만 호출한다.
+//
+// 1) 로그인 쿠키의 토큰이 있으면 Authorization으로 보낸다. 유효성은 API가 판단한다.
+// 2) 개발 전용: Google 로그인이 설정되지 않은(GOOGLE_CLIENT_ID 없음) 개발 환경에서만
+//    환경변수 DEV_COMMENT_USER_ID로 "현재 회원"을 지정할 수 있다. 운영에서는 무시된다.
+export async function viewerHeaders(): Promise<Record<string, string>> {
+  const token = (await cookies()).get(TOKEN_COOKIE)?.value;
+  if (token) return { authorization: `Bearer ${token}` };
+
   if (process.env.NODE_ENV === 'production') return {};
+  if (process.env.GOOGLE_CLIENT_ID) return {};
   const id = process.env.DEV_COMMENT_USER_ID;
   return id && /^\d{1,9}$/.test(id) ? { 'x-dev-user-id': id } : {};
 }
-
-export const hasViewer = () => 'x-dev-user-id' in viewerHeaders();

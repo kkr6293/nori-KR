@@ -46,6 +46,19 @@ export const formFooter = style({
 
 export const hint = style({ fontSize: 14, color: vars.color.textMuted });
 
+// 비로그인 안내의 로그인 링크와 공개 정보 안내(AUTH-04)
+export const loginLink = style({
+  color: vars.color.primary,
+  fontWeight: 700,
+  textDecoration: 'underline',
+  textUnderlineOffset: 3,
+});
+
+export const loginNotice = style({
+  display: 'block',
+  marginTop: vars.space.xs,
+});
+
 export const submit = buttonPrimary;
 
 export const error = style({ color: vars.color.danger, fontSize: 14 });
