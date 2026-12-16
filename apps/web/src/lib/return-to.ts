@@ -12,9 +12,9 @@ export function safeReturnTo(value: string | null | undefined): string {
   return value;
 }
 
-// 돌아갈 주소에 로그인 결과(login=failed 등)를 붙인다. 기존 쿼리와 # 위치는 보존한다.
-export function withLoginStatus(path: string, status: string): string {
-  const url = new URL(safeReturnTo(path), 'http://local');
-  url.searchParams.set('login', status);
-  return `${url.pathname}${url.search}${url.hash}`;
+// 로그인 화면 주소. 결과(failed, unavailable)를 붙이고, 로그인 뒤 돌아갈 주소는 그대로 넘긴다.
+export function loginPageUrl(returnTo: string, status?: string): string {
+  const params = new URLSearchParams({ returnTo: safeReturnTo(returnTo) });
+  if (status) params.set('login', status);
+  return `/login?${params.toString()}`;
 }

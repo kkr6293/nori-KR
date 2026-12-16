@@ -5,7 +5,7 @@ import {
   TOKEN_COOKIE,
   tokenCookieOptions,
 } from '@/lib/auth-cookie';
-import { safeReturnTo, withLoginStatus } from '@/lib/return-to';
+import { loginPageUrl, safeReturnTo } from '@/lib/return-to';
 import { loginWithGoogle } from '@/features/auth/api';
 
 function readOauthCookie(
@@ -44,14 +44,14 @@ export async function GET(request: NextRequest) {
 
   const code = params.get('code');
   if (!stored || !code || params.get('state') !== stored.state) {
-    return done(withLoginStatus(returnTo, 'failed'));
+    return done(loginPageUrl(returnTo, 'failed'));
   }
 
   let token: string;
   try {
     token = await loginWithGoogle(code, `${origin}/auth/google/callback`);
   } catch {
-    return done(withLoginStatus(returnTo, 'failed'));
+    return done(loginPageUrl(returnTo, 'failed'));
   }
 
   const response = done(returnTo);

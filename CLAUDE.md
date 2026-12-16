@@ -56,7 +56,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 상세 댓글(조회·작성·삭제)과 Google 로그인(토큰 방식)은 구현됐다. 규칙은 [docs/API.md](docs/API.md)의 "댓글"·"로그인" 절. **Google OAuth 클라이언트가 아직 없어 실제 Google 로그인은 시험하지 못했다.**
 
 - 삭제는 작성자 본인 또는 관리자만. 수정 기능은 정책 미확정이라 만들지 않았다.
-- 로그인: 웹이 Google 동의 화면 → 콜백에서 API `loginWithGoogle`로 토큰을 받아 httpOnly 쿠키(`nori_token`)에 저장하고, API 요청에 `Authorization: Bearer`로 보낸다. 코드는 API `apps/api/src/auth`, 웹 `app/auth/google`·`proxy.ts`·`lib/viewer.ts`·`features/auth`.
+- 로그인: 전용 화면 `/login`(왼쪽 사진, 오른쪽 Google 버튼) → 웹이 Google 동의 화면 → 콜백에서 API `loginWithGoogle`로 토큰을 받아 httpOnly 쿠키(`nori_token`)에 저장하고, API 요청에 `Authorization: Bearer`로 보낸다. 코드는 API `apps/api/src/auth`, 웹 `app/auth/google`·`proxy.ts`·`lib/viewer.ts`·`features/auth`.
 - 클라이언트 ID·비밀값과 토큰 서명 비밀값은 환경변수로만 둔다(채팅·코드·문서에 적지 않는다).
 - 개발 전용 임시 사용자(`x-dev-user-id` 헤더, `DEV_COMMENT_USER_ID`)는 웹에 `GOOGLE_CLIENT_ID`가 없는 개발 환경에서만 동작하고 운영에서는 항상 무시된다.
 - GraphQL 리졸버에서 던진 예외는 `AllExceptionsFilter`가 `extensions.code`(`UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `BAD_REQUEST`)로 바꿔 준다.

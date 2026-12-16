@@ -66,11 +66,12 @@ pnpm graphql-codegen
 
 규칙과 설정은 [API.md의 "로그인"](API.md). 웹 쪽 구성은 다음과 같다.
 
-- **흐름:** 헤더 사용자 아이콘 또는 댓글 영역의 "Log in with Google" → `/auth/google`(`app/auth/google/route.ts`)이 state 쿠키를 두고 Google 동의 화면으로 이동 → `/auth/google/callback`이 state를 확인하고 API `loginWithGoogle`로 코드를 토큰으로 바꿔 **httpOnly 쿠키 `nori_token`(30일)**에 저장 → **로그인 전에 보던 화면으로 복귀**(`returnTo`, 같은 사이트 경로만 허용).
+- **로그인 화면(`/login`):** 왼쪽 사진(배너 2번째 사진), 오른쪽 "Welcome to Nori" + Google 버튼 + 이름·사진 공개 안내(AUTH-04) + "Continue without logging in". 모바일은 위 사진 띠, 아래 로그인. 이 화면에서는 헤더를 숨긴다. 이미 로그인했으면 `returnTo`로 보내고, `?login=failed`·`unavailable`이면 오류 문구를 보여 준다. 이메일 가입·Apple 로그인은 범위 밖이라 두지 않았다. 구성(2분할)만 참고 이미지를 따랐고 그 이미지의 사진·로고는 쓰지 않았다. 문구는 임시다. 코드는 `features/auth/LoginPage.tsx`.
+- **흐름:** 헤더 사용자 아이콘 또는 댓글 영역의 "Log in with Google" → `/login?returnTo=<보던 화면>` → Google 버튼 → `/auth/google`(`app/auth/google/route.ts`)이 state 쿠키를 두고 Google 동의 화면으로 이동 → `/auth/google/callback`이 state를 확인하고 API `loginWithGoogle`로 코드를 토큰으로 바꿔 **httpOnly 쿠키 `nori_token`(30일)**에 저장 → **로그인 전에 보던 화면으로 복귀**(`returnTo`, 같은 사이트 경로만 허용).
 - **쿠키는 웹 도메인에 둔다.** 프론트(Vercel)와 API(AWS)의 도메인이 달라도 동작하도록, 웹 서버가 쿠키를 읽어 API에 `Authorization` 헤더로 보낸다(`lib/viewer.ts`).
 - **연장:** `proxy.ts`가 발급 후 하루 지난 토큰을 API에서 새 토큰으로 바꿔 쿠키를 갱신한다(하루 1회).
-- **화면:** 헤더 `AccountMenu`(비로그인: Google 버튼 + "이름·사진이 댓글에 공개된다" 안내(AUTH-04) / 로그인: 이름, Log out, Delete account(확인 후 탈퇴, AUTH-03)). 로그인 실패(`?login=failed`)는 메뉴에 문구로 보여 준다. 댓글은 회원이 바뀌면 목록을 새로 만든다.
-- **설정:** `apps/web/.env.local`에 `GOOGLE_CLIENT_ID`(공개 값). 비밀값(`GOOGLE_CLIENT_SECRET`)은 API에만 둔다. 없으면 로그인 시도 시 "Login is not available right now."가 나온다.
+- **헤더·댓글:** 비로그인이면 헤더 사용자 아이콘과 댓글 영역의 로그인 링크가 `/login`으로 간다. 로그인하면 헤더 `AccountMenu`가 이름, Log out, Delete account(확인 후 탈퇴, AUTH-03)를 보여 준다. 댓글은 회원이 바뀌면 목록을 새로 만든다.
+- **설정:** `apps/web/.env.local`에 `GOOGLE_CLIENT_ID`(공개 값). 비밀값(`GOOGLE_CLIENT_SECRET`)은 API에만 둔다. 없으면 로그인 화면에 "Login is not available right now."가 나온다.
 - **개발 전용 임시 사용자:** `GOOGLE_CLIENT_ID`가 없는 개발 환경에서만 `.env.local`의 `DEV_COMMENT_USER_ID`(1=관리자, 2=일반 회원, `pnpm --filter api db:seed` 기준)로 로그인한 것처럼 동작한다. Google 설정을 넣으면 꺼진다. 변경 후 웹 개발 서버를 다시 시작한다.
 - **확인 범위:** 토큰 발급·검증, 코드 교환 이후 처리, 탈퇴, 연장, 헤더 메뉴, 댓글 작성은 임시 회원과 직접 만든 토큰으로 확인했다. **실제 Google 동의 화면을 거치는 로그인은 클라이언트 발급 전이라 아직 시험하지 못했다.**
 

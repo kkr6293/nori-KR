@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { deleteMyAccount, logout } from '@/features/auth/actions';
-import { LoginLink, PUBLIC_PROFILE_NOTICE } from '@/features/auth/LoginLink';
+import { LoginLink } from '@/features/auth/LoginLink';
 import { buttonPrimary, buttonSecondary } from './ui.css';
 import { UserIcon } from './icons';
 import * as header from './Header.css';
@@ -11,10 +10,9 @@ import * as styles from './AccountMenu.css';
 
 export type AccountMe = { displayName: string; pictureUrl: string | null };
 
-// 헤더 오른쪽 계정 메뉴. 비로그인이면 Google 로그인, 로그인했으면 로그아웃·탈퇴(AUTH-01, 03, 04).
+// 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃·탈퇴 메뉴(AUTH-03).
 export function AccountMenu({ me }: { me: AccountMe | null }) {
-  const loginResult = useSearchParams().get('login');
-  const [open, setOpen] = useState(loginResult !== null);
+  const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -56,32 +54,36 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
       close();
     });
 
+  if (!me) {
+    return (
+      <LoginLink className={header.iconButton} aria-label="Log in">
+        <UserIcon />
+      </LoginLink>
+    );
+  }
+
   return (
     <div className={styles.wrap} ref={wrapRef}>
       <button
         type="button"
         className={header.iconButton}
-        aria-label={me ? 'Account menu' : 'Log in'}
+        aria-label="Account menu"
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((v) => !v)}
       >
-        {me ? (
-          me.pictureUrl ? (
-            // oxlint-disable-next-line nextjs/no-img-element -- 외부(Google) 프로필 사진이라 next/image를 쓰지 않는다.
-            <img
-              className={styles.avatar}
-              src={me.pictureUrl}
-              alt=""
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <span className={styles.avatarFallback} aria-hidden="true">
-              {me.displayName.slice(0, 1).toUpperCase()}
-            </span>
-          )
+        {me.pictureUrl ? (
+          // oxlint-disable-next-line nextjs/no-img-element -- 외부(Google) 프로필 사진이라 next/image를 쓰지 않는다.
+          <img
+            className={styles.avatar}
+            src={me.pictureUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+          />
         ) : (
-          <UserIcon />
+          <span className={styles.avatarFallback} aria-hidden="true">
+            {me.displayName.slice(0, 1).toUpperCase()}
+          </span>
         )}
       </button>
 
@@ -146,25 +148,7 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
                 </div>
               )}
             </>
-          ) : (
-            <>
-              <h2 className={styles.panelTitle}>Log in to Nori</h2>
-              {loginResult === 'failed' && (
-                <p className={styles.error} role="alert">
-                  Login failed. Please try again.
-                </p>
-              )}
-              {loginResult === 'unavailable' && (
-                <p className={styles.error} role="alert">
-                  Login is not available right now.
-                </p>
-              )}
-              <LoginLink className={buttonPrimary}>
-                Continue with Google
-              </LoginLink>
-              <p className={styles.notice}>{PUBLIC_PROFILE_NOTICE}</p>
-            </>
-          )}
+          ) : null}
         </section>
       )}
     </div>

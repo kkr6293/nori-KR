@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { OAUTH_COOKIE, OAUTH_COOKIE_PATH } from '@/lib/auth-cookie';
-import { safeReturnTo, withLoginStatus } from '@/lib/return-to';
+import { loginPageUrl, safeReturnTo } from '@/lib/return-to';
 
 // Google 로그인 시작: state를 쿠키에 두고 Google 동의 화면으로 보낸다.
 export function GET(request: NextRequest) {
@@ -10,7 +10,7 @@ export function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
     return NextResponse.redirect(
-      new URL(withLoginStatus(returnTo, 'unavailable'), origin),
+      new URL(loginPageUrl(returnTo, 'unavailable'), origin),
     );
   }
 

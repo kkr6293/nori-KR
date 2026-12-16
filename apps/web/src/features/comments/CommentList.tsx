@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react';
 import type { CommentsQuery } from '@/gql/graphql';
-import { LoginLink, PUBLIC_PROFILE_NOTICE } from '@/features/auth/LoginLink';
+import { LoginLink } from '@/features/auth/LoginLink';
+import { PUBLIC_PROFILE_NOTICE } from '@/features/auth/public-notice';
 import { loadMoreComments, removeComment, submitComment } from './actions';
 import * as styles from './CommentSection.css';
 

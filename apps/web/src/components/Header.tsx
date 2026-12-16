@@ -41,6 +41,9 @@ export function Header({ me }: { me: AccountMe | null }) {
   }, []);
 
   // 첫 화면(행사 목록)만 배너 위에 겹치는 투명 헤더다.
+  // 전용 로그인 화면은 헤더 없이 전체 화면으로 보여 준다.
+  if (pathname === '/login') return null;
+
   const isHome = pathname === '/';
   const transparent = isHome && !scrolled;
   const searchHref = pathname.startsWith('/places')
