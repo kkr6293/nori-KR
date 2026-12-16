@@ -55,68 +55,78 @@ async function DetailContent({ category, params }: Props) {
         ← Back to {category === 'EVENT' ? 'events' : 'places'}
       </Link>
 
-      <div className={styles.hero}>
-        {content.imageUrl ? (
-          // oxlint-disable-next-line nextjs/no-img-element
-          <img
-            src={content.imageUrl}
-            alt={title}
-            className={styles.heroImage}
-          />
-        ) : (
-          <div className={styles.heroEmpty}>No image</div>
-        )}
+      <div className={styles.layout}>
+        <div className={styles.media}>
+          <div className={styles.hero}>
+            {content.imageUrl ? (
+              // oxlint-disable-next-line nextjs/no-img-element
+              <img
+                src={content.imageUrl}
+                alt={title}
+                className={styles.heroImage}
+              />
+            ) : (
+              <div className={styles.heroEmpty}>No image</div>
+            )}
+          </div>
+        </div>
+
+        <div className={styles.side}>
+          <div className={styles.head}>
+            {content.status && (
+              <span className={badge[content.status]}>
+                {STATUS_LABEL[content.status]}
+              </span>
+            )}
+            <h1 className={styles.title}>{title}</h1>
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+          </div>
+
+          <dl className={styles.info}>
+            {dates && (
+              <>
+                <dt className={styles.label}>Dates</dt>
+                <dd className={styles.value}>{dates}</dd>
+              </>
+            )}
+            {region && (
+              <>
+                <dt className={styles.label}>Region</dt>
+                <dd className={styles.value}>{region}</dd>
+              </>
+            )}
+            {address && (
+              <>
+                <dt className={styles.label}>Address</dt>
+                <dd className={styles.value}>{address}</dd>
+              </>
+            )}
+          </dl>
+
+          {overview && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>About</h2>
+              <p className={styles.text}>{overview}</p>
+            </section>
+          )}
+
+          {content.latitude !== null && content.longitude !== null && (
+            <LocationMap
+              latitude={content.latitude}
+              longitude={content.longitude}
+              title={title}
+            />
+          )}
+        </div>
       </div>
 
-      <div className={styles.head}>
-        {content.status && (
-          <span className={badge[content.status]}>
-            {STATUS_LABEL[content.status]}
-          </span>
-        )}
-        <h1 className={styles.title}>{title}</h1>
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+      <div className={styles.comments}>
+        <Suspense
+          fallback={<p className={styles.missing}>Loading comments…</p>}
+        >
+          <CommentSection contentId={content.id} />
+        </Suspense>
       </div>
-
-      <dl className={styles.info}>
-        {dates && (
-          <>
-            <dt className={styles.label}>Dates</dt>
-            <dd className={styles.value}>{dates}</dd>
-          </>
-        )}
-        {region && (
-          <>
-            <dt className={styles.label}>Region</dt>
-            <dd className={styles.value}>{region}</dd>
-          </>
-        )}
-        {address && (
-          <>
-            <dt className={styles.label}>Address</dt>
-            <dd className={styles.value}>{address}</dd>
-          </>
-        )}
-      </dl>
-
-      {overview && (
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>About</h2>
-          <p className={styles.text}>{overview}</p>
-        </section>
-      )}
-
-      {content.latitude !== null && content.longitude !== null && (
-        <LocationMap
-          latitude={content.latitude}
-          longitude={content.longitude}
-          title={title}
-        />
-      )}
-
-      <Suspense fallback={<p className={styles.missing}>Loading comments…</p>}>
-        <CommentSection contentId={content.id} />
-      </Suspense>
     </>
   );
 }

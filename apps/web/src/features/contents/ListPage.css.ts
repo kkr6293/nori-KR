@@ -46,44 +46,6 @@ export const input = style({
 
 export const submit = buttonPrimary;
 
-// 필터는 한 줄로 두고 좁은 화면에서는 옆으로 밀어서 본다.
-export const chips = style({
-  display: 'flex',
-  gap: vars.space.sm,
-  marginBottom: vars.space.lg,
-  overflowX: 'auto',
-  scrollbarWidth: 'none',
-  margin: `0 -${vars.space.md} ${vars.space.lg}`,
-  padding: `0 ${vars.space.md}`,
-  selectors: { '&::-webkit-scrollbar': { display: 'none' } },
-});
-
-export const chip = style({
-  flexShrink: 0,
-  display: 'flex',
-  alignItems: 'center',
-  minHeight: vars.size.chip,
-  padding: `0 ${vars.space.md}`,
-  borderRadius: vars.radius.pill,
-  background: vars.color.surfaceMuted,
-  fontSize: 15,
-  fontWeight: 600,
-  color: vars.color.textMuted,
-  whiteSpace: 'nowrap',
-  selectors: {
-    '&[aria-current="true"]': {
-      background: vars.color.text,
-      color: vars.color.surface,
-    },
-  },
-});
-
-export const summary = style({
-  fontSize: 15,
-  color: vars.color.textMuted,
-  marginBottom: vars.space.md,
-});
-
 export const skeleton = style({
   display: 'grid',
   gap: `${vars.space.lg} ${vars.space.md}`,

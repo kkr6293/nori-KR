@@ -2,9 +2,40 @@ import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
 export const page = style({
-  maxWidth: 720,
+  maxWidth: 1200,
   margin: '0 auto',
   padding: `${vars.space.sm} ${vars.space.md} ${vars.space.xl}`,
+});
+
+// 모바일은 한 열(이미지 → 정보), 데스크톱은 왼쪽 이미지·오른쪽 정보의 두 열이다.
+export const layout = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: vars.space.lg,
+  '@media': {
+    '(min-width: 900px)': {
+      gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
+      gap: vars.space.xl,
+      alignItems: 'start',
+    },
+  },
+});
+
+// 정보 영역이 길어도 이미지는 화면에 머문다(데스크톱).
+export const media = style({
+  '@media': {
+    '(min-width: 900px)': {
+      position: 'sticky',
+      top: 88, // 고정 헤더(약 64px) 아래
+    },
+  },
+});
+
+export const side = style({ minWidth: 0 });
+
+export const comments = style({
+  maxWidth: 720,
+  marginTop: vars.space.xl,
 });
 
 // 누르기 쉽도록 높이를 확보한 뒤로 가기 링크
@@ -17,28 +48,30 @@ export const back = style({
   fontWeight: 600,
 });
 
+// 이미지는 자르지 않고 전체를 보여 준다. 원본 비율을 유지한 채 칸 너비에 맞춰 줄이고,
+// 세로로 너무 길면 화면 높이를 넘지 않게 줄인다(남는 좌우는 배경색).
 export const hero = style({
   borderRadius: vars.radius.lg,
   overflow: 'hidden',
   background: vars.color.surfaceMuted,
-  aspectRatio: '16 / 10',
 });
 
 export const heroImage = style({
+  display: 'block',
   width: '100%',
-  height: '100%',
-  objectFit: 'cover',
+  height: 'auto',
+  maxHeight: 'calc(100svh - 120px)',
+  objectFit: 'contain',
 });
 
 export const heroEmpty = style({
-  height: '100%',
+  aspectRatio: '16 / 10',
   display: 'grid',
   placeItems: 'center',
   color: vars.color.textMuted,
 });
 
 export const head = style({
-  marginTop: vars.space.lg,
   display: 'flex',
   flexDirection: 'column',
   gap: vars.space.sm,
@@ -57,7 +90,7 @@ export const subtitle = style({ color: vars.color.textMuted });
 export const info = style({
   display: 'grid',
   gridTemplateColumns: '96px 1fr',
-  margin: `${vars.space.lg} 0`,
+  margin: `${vars.space.lg} 0 0`,
   padding: `0 ${vars.space.lg}`,
   background: vars.color.surfaceSubtle,
   border: `1px solid ${vars.color.border}`,

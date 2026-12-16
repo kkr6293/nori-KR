@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import type { ContentCategory, EventStatus } from '@/gql/graphql';
 import { fetchContents } from './api';
 import { ContentList } from './ContentList';
+import { FilterLayout } from './FilterLayout';
+import * as filterStyles from './FilterLayout.css';
 import * as styles from './ListPage.css';
 
 export type SearchParams = Promise<
@@ -91,34 +93,42 @@ async function ListContent({ category, basePath, searchParams }: Props) {
         </form>
       </search>
 
-      {category === 'EVENT' && (
-        <div className={styles.chips}>
-          {STATUS_FILTERS.map((f) => (
-            <Link
-              key={f.label}
-              href={hrefWith(basePath, q, f.value)}
-              className={styles.chip}
-              aria-current={f.value === status}
+      <FilterLayout
+        summary={`${page.totalCount} ${page.totalCount === 1 ? 'result' : 'results'}${q ? ` for “${q}”` : ''}`}
+        filters={
+          category === 'EVENT' ? (
+            // 제목을 누르면 선택지가 펼쳐진다. 기본값이 아닌 상태를 고른 경우엔 펼쳐 둔다.
+            <details
+              className={filterStyles.section}
+              open={status !== undefined}
             >
-              {f.label}
-            </Link>
-          ))}
-        </div>
-      )}
-
-      <p className={styles.summary}>
-        {page.totalCount} {page.totalCount === 1 ? 'result' : 'results'}
-        {q ? ` for “${q}”` : ''}
-      </p>
-
-      <ContentList
-        key={`${q ?? ''}|${status ?? ''}`}
-        initialItems={page.items}
-        initialHasMore={page.hasMore}
-        category={category}
-        q={q}
-        status={status}
-      />
+              <summary className={filterStyles.sectionTitle}>Status</summary>
+              <ul className={filterStyles.options}>
+                {STATUS_FILTERS.map((f) => (
+                  <li key={f.label}>
+                    <Link
+                      href={hrefWith(basePath, q, f.value)}
+                      className={filterStyles.option}
+                      aria-current={f.value === status}
+                    >
+                      {f.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null
+        }
+      >
+        <ContentList
+          key={`${q ?? ''}|${status ?? ''}`}
+          initialItems={page.items}
+          initialHasMore={page.hasMore}
+          category={category}
+          q={q}
+          status={status}
+        />
+      </FilterLayout>
     </>
   );
 }
