@@ -66,7 +66,7 @@ pnpm graphql-codegen
 
 규칙과 설정은 [API.md의 "로그인"](API.md). 웹 쪽 구성은 다음과 같다.
 
-- **로그인 화면(`/login`):** 왼쪽 사진(배너 2번째 사진), 오른쪽 "Welcome to Nori" + Google 버튼 + 이름·사진 공개 안내(AUTH-04) + "Continue without logging in". 모바일은 위 사진 띠, 아래 로그인. 이 화면에서는 헤더를 숨긴다. 이미 로그인했으면 `returnTo`로 보내고, `?login=failed`·`unavailable`이면 오류 문구를 보여 준다. 이메일 가입·Apple 로그인은 범위 밖이라 두지 않았다. 구성(2분할)만 참고 이미지를 따랐고 그 이미지의 사진·로고는 쓰지 않았다. 문구는 임시다. 코드는 `features/auth/LoginPage.tsx`.
+- **로그인 화면(`/login`):** 화면 전체가 사진(배너 3번째 사진)이고, **가운데**에 모서리가 살짝 둥근(12px) 큰 흰 박스를 얹는다(데스크톱 최소 높이 560px). 박스 안에 "Welcome to Nori", 두 줄로 정렬한 소개 문구, Google 버튼, "Continue without logging in"이 있다. **이름·사진 공개 안내(AUTH-04)는 요청에 따라 이 화면에서 뺐다. 기획서는 로그인 버튼 근처에 이 안내를 요구하므로 팀과 확인이 필요하다**(댓글 영역의 로그인 링크 아래에는 남아 있다). 로고와 사진 문구는 사진 위 흰 글자다. 이 화면에서는 헤더를 숨긴다. 이미 로그인했으면 `returnTo`로 보내고, `?login=failed`·`unavailable`이면 오류 문구를 보여 준다. 이메일 가입·Apple 로그인은 범위 밖이라 두지 않았다. 문구는 임시다. 코드는 `features/auth/LoginPage.tsx`.
 - **흐름:** 헤더 사용자 아이콘 또는 댓글 영역의 "Log in with Google" → `/login?returnTo=<보던 화면>` → Google 버튼 → `/auth/google`(`app/auth/google/route.ts`)이 state 쿠키를 두고 Google 동의 화면으로 이동 → `/auth/google/callback`이 state를 확인하고 API `loginWithGoogle`로 코드를 토큰으로 바꿔 **httpOnly 쿠키 `nori_token`(30일)**에 저장 → **로그인 전에 보던 화면으로 복귀**(`returnTo`, 같은 사이트 경로만 허용).
 - **쿠키는 웹 도메인에 둔다.** 프론트(Vercel)와 API(AWS)의 도메인이 달라도 동작하도록, 웹 서버가 쿠키를 읽어 API에 `Authorization` 헤더로 보낸다(`lib/viewer.ts`).
 - **연장:** `proxy.ts`가 발급 후 하루 지난 토큰을 API에서 새 토큰으로 바꿔 쿠키를 갱신한다(하루 1회).

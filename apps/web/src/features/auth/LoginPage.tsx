@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 import { safeReturnTo } from '@/lib/return-to';
 import { fetchMe } from './api';
 import { GoogleIcon } from './GoogleIcon';
-import { PUBLIC_PROFILE_NOTICE } from './public-notice';
 import * as styles from './LoginPage.css';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -27,49 +26,47 @@ export async function LoginPage({
 
   return (
     <main className={styles.page}>
-      <div className={styles.photo}>
-        {/* oxlint-disable-next-line nextjs/no-img-element -- 배너와 같은 사진을 쓰며 next/image는 쓰지 않는다. */}
-        <img className={styles.photoImg} src="/images/hero-2.jpg" alt="" />
-        <div className={styles.photoShade} />
-        <p className={styles.photoCaption}>
-          Festivals, events and places to visit in Korea.
+      {/* oxlint-disable-next-line nextjs/no-img-element -- 배너와 같은 사진을 쓰며 next/image는 쓰지 않는다. */}
+      <img className={styles.photoImg} src="/images/hero-3.jpg" alt="" />
+      <div className={styles.photoShade} />
+      <Link href="/" className={styles.logo}>
+        Nori
+      </Link>
+      <p className={styles.photoCaption}>
+        Festivals, events and places to visit in Korea.
+      </p>
+
+      <div className={styles.box}>
+        <h1 className={styles.title}>Welcome to Nori</h1>
+        <p className={styles.subtitle}>
+          <span className={styles.subtitleLine}>
+            Log in to share tips and questions
+          </span>
+          <span className={styles.subtitleLine}>on places and events.</span>
         </p>
-      </div>
 
-      <div className={styles.side}>
-        <Link href="/" className={styles.logo}>
-          Nori
-        </Link>
-        <div className={styles.box}>
-          <h1 className={styles.title}>Welcome to Nori</h1>
-          <p className={styles.subtitle}>
-            Log in to share tips and questions on places and events.
+        {result === 'failed' && (
+          <p className={styles.error} role="alert">
+            Login failed. Please try again.
           </p>
+        )}
+        {result === 'unavailable' && (
+          <p className={styles.error} role="alert">
+            Login is not available right now.
+          </p>
+        )}
 
-          {result === 'failed' && (
-            <p className={styles.error} role="alert">
-              Login failed. Please try again.
-            </p>
-          )}
-          {result === 'unavailable' && (
-            <p className={styles.error} role="alert">
-              Login is not available right now.
-            </p>
-          )}
-
-          {/* oxlint-disable-next-line nextjs/no-html-link-for-pages -- 로그인 경로는 서버 리다이렉트라 <Link>를 쓰지 않는다. */}
-          <a
-            className={styles.googleButton}
-            href={`/auth/google?returnTo=${encodeURIComponent(returnTo)}`}
-          >
-            <GoogleIcon />
-            Continue with Google
-          </a>
-          <p className={styles.notice}>{PUBLIC_PROFILE_NOTICE}</p>
-          <Link href={returnTo} className={styles.back}>
-            Continue without logging in
-          </Link>
-        </div>
+        {/* oxlint-disable-next-line nextjs/no-html-link-for-pages -- 로그인 경로는 서버 리다이렉트라 <Link>를 쓰지 않는다. */}
+        <a
+          className={styles.googleButton}
+          href={`/auth/google?returnTo=${encodeURIComponent(returnTo)}`}
+        >
+          <GoogleIcon />
+          Continue with Google
+        </a>
+        <Link href={returnTo} className={styles.back}>
+          Continue without logging in
+        </Link>
       </div>
     </main>
   );
