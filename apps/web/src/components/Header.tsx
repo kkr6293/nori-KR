@@ -16,8 +16,8 @@ const TABS: {
 }[] = [
   {
     label: 'Festivals',
-    href: '/',
-    match: (p) => p === '/' || p.startsWith('/events'),
+    href: '/events',
+    match: (p) => p.startsWith('/events'),
   },
   { label: 'Travel', href: '/places', match: (p) => p.startsWith('/places') },
   { label: 'Community' },
@@ -48,7 +48,7 @@ export function Header({ me }: { me: AccountMe | null }) {
   const transparent = isHome && !scrolled;
   const searchHref = pathname.startsWith('/places')
     ? '/places#search'
-    : '/#search';
+    : '/events#search';
 
   return (
     <header

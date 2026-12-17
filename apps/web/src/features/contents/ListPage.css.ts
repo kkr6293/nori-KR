@@ -4,7 +4,7 @@ import { vars } from '@/styles/tokens.css';
 export const page = style({
   maxWidth: 1400,
   margin: '0 auto',
-  padding: `${vars.space.xl} ${vars.space.md} ${vars.space.xl}`,
+  padding: `${vars.space.sm} ${vars.space.md} ${vars.space.xl}`,
 });
 
 // 가운데 정렬한 섹션 머리말: 작은 영문 라벨, 큰 제목, 옅은 설명. 위(배너)와 아래(목록) 여백을 넉넉히 둔다.
@@ -13,10 +13,10 @@ export const intro = style({
   flexDirection: 'column',
   alignItems: 'center',
   gap: vars.space.sm,
-  padding: `${vars.space.xl} 0`,
+  padding: `${vars.space.lg} 0`,
   textAlign: 'center',
   '@media': {
-    '(min-width: 768px)': { padding: '96px 0 64px' },
+    '(min-width: 768px)': { padding: '40px 0 48px' },
   },
 });
 

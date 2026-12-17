@@ -33,6 +33,18 @@ export function formatDateRange(
   return `${startText} – ${formatDay(end)}`;
 }
 
+// 카드용 짧은 날짜: 연도 두 자리를 포함해 "26.03.31", 기간이면 "26.03.31 – 26.04.05".
+export function formatDateRangeShort(
+  start: string | null,
+  end: string | null,
+): string | null {
+  if (!start) return null;
+  const md = (day: string) =>
+    `${day.slice(2, 4)}.${day.slice(5, 7)}.${day.slice(8, 10)}`;
+  if (!end || end === start) return md(start);
+  return `${md(start)} – ${md(end)}`;
+}
+
 export const STATUS_LABEL = {
   UPCOMING: 'Upcoming',
   ONGOING: 'Ongoing',

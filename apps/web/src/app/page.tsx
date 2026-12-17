@@ -1,21 +1,13 @@
+import { BestFestivals } from '@/features/home/BestFestivals';
 import { Hero } from '@/features/home/Hero';
-import { ListPage, type SearchParams } from '@/features/contents/ListPage';
 
-export default function EventsPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+// 메인 페이지. 행사 목록은 /events로 옮겼고, 이 페이지는 따로 만드는 중이다(나중에 통째로 없어질 수 있어
+// 다른 화면과 얽히지 않게 features/home에만 둔다).
+export default function HomePage() {
   return (
     <>
       <Hero />
-      <ListPage
-        category="EVENT"
-        basePath="/"
-        title="Events in Korea"
-        description="Festivals, performances and exhibitions happening around the country."
-        searchParams={searchParams}
-      />
+      <BestFestivals />
     </>
   );
 }

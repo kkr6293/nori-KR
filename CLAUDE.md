@@ -63,7 +63,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 웹 화면
 
-행사 목록(`/`), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/WEB.md](docs/WEB.md), 코드는 `apps/web/src`.
+메인(`/`, 배너만, 임시), 행사 목록(`/events`), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/WEB.md](docs/WEB.md), 코드는 `apps/web/src`.
 
 - Next.js는 기존 버전과 다르다(`cacheComponents`). 작업 전에 `apps/web/node_modules/next/dist/docs/`를 읽고, 요청 시점 값(`searchParams`, `params`, API 호출)은 `<Suspense>` 안쪽에서 읽는다.
 - GraphQL 쿼리를 바꾸면 API를 띄운 상태에서 `pnpm graphql-codegen`(apps/web)을 실행한다. `src/gql`은 생성물이라 직접 수정하지 않는다.
@@ -74,7 +74,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 ## 서비스 요약
 
 - 카테고리 2개: **여행지**(상시), **행사**(시작·종료일 있음)
-- 첫 화면은 행사 목록이다. 별도 랜딩은 없다.
+- 행사 목록은 `/events`이고 `/`는 따로 만드는 메인 페이지다(2026-12-16 변경, 기존: 행사 목록이 첫 화면·별도 랜딩 없음). `docs/PLAN.md`는 팀 합의 후 고친다. 메인은 나중에 없어질 수 있다.
 - 데이터: TourAPI 단일 소스, 전국, 여행지 유형 12/14. 행사와 여행지는 서로 연결하지 않는다.
 - UI·데이터는 영어를 지원한다.
 - 로그인: Google만 지원, 이메일 가입 없음.

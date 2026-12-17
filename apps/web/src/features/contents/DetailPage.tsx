@@ -47,7 +47,7 @@ async function DetailContent({ category, params }: Props) {
   const address = pickText(content.addressEn, content.addressKo);
   const region = pickText(content.regionEn, content.regionKo);
   const dates = formatDateRange(content.startDate, content.endDate);
-  const listHref = category === 'EVENT' ? '/' : '/places';
+  const listHref = category === 'EVENT' ? '/events' : '/places';
 
   return (
     <>

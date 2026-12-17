@@ -8,7 +8,7 @@ export const card = style({
   height: '100%',
   background: vars.color.surface,
   border: `1px solid ${vars.color.border}`,
-  borderRadius: vars.radius.lg,
+  borderRadius: vars.radius.sm,
   overflow: 'hidden',
   transition: 'transform 0.1s ease, box-shadow 0.15s ease',
   selectors: {
@@ -19,7 +19,7 @@ export const card = style({
 
 export const media = style({
   position: 'relative',
-  aspectRatio: '4 / 3',
+  aspectRatio: '1 / 1',
   overflow: 'hidden',
   background: vars.color.surfaceMuted,
 });
@@ -28,6 +28,8 @@ export const image = style({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
+  // 잘릴 때는 아래쪽만 잘리도록 이미지 맨 위를 기준으로 맞춘다.
+  objectPosition: 'center top',
 });
 
 export const placeholder = style({
@@ -79,24 +81,31 @@ export const dotBase = style({
   borderRadius: '50%',
 });
 
-// 오른쪽 위: 지역 (밝은 배경)
-export const regionBadge = style([
-  overlayBase,
-  {
-    right: vars.space.sm,
-    background: 'rgba(255, 255, 255, 0.92)',
-    color: vars.color.text,
-  },
-]);
+// 날짜 아래: 지역 (옅은 회색 배지)
+export const regionBadge = style({
+  alignSelf: 'flex-start',
+  maxWidth: '100%',
+  marginTop: vars.space.xs,
+  padding: '4px 10px',
+  borderRadius: vars.radius.sm,
+  background: vars.color.surfaceMuted,
+  color: vars.color.text,
+  fontSize: 13,
+  fontWeight: 600,
+  lineHeight: 1.4,
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
 
 export const body = style({
   flex: 1,
-  padding: `${vars.space.md} ${vars.space.md} ${vars.space.md}`,
+  padding: `20px 20px 24px`,
   background: vars.color.surface,
   borderTop: `1px solid ${vars.color.divider}`,
   display: 'flex',
   flexDirection: 'column',
-  gap: vars.space.xs,
+  gap: vars.space.sm,
 });
 
 export const title = style({
