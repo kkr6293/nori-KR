@@ -79,3 +79,13 @@ export class ContentPage {
   @Field(() => Boolean)
   hasMore: boolean;
 }
+
+// 지역(국문 시·도 이름)별 개수. 같은 지역의 다른 이름은 하나로 합쳐 정식 이름으로 준다.
+@ObjectType()
+export class RegionCount {
+  @Field(() => String)
+  region: string;
+
+  @Field(() => Int)
+  count: number;
+}

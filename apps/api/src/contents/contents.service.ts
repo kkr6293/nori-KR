@@ -1,15 +1,25 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { and, or } from '@prisma/orm-postgres/orm-client';
 import { db } from '#prisma/db.js';
-import type { Content, ContentPage } from './content.model.js';
+import type { Content, ContentPage, RegionCount } from './content.model.js';
 import { ContentCategory } from './content.model.js';
 import { EventStatusValue, eventStatus, kstToday } from './event-status.js';
+import {
+  expandRegions,
+  mergeRegionCounts,
+  parseDateFilter,
+} from './filters.js';
 import { clampPaging, toLikePattern } from './query-utils.js';
 
 export type ListContentsInput = {
   category: ContentCategory;
   q?: string | null;
   status?: EventStatusValue | null;
+  // 국문 시·도 이름 목록(하나라도 맞으면 포함)
+  regions?: string[] | null;
+  // 기간(YYYY-MM-DD). 행사만: 이 기간과 하루라도 겹치는 행사
+  from?: string | null;
+  to?: string | null;
   limit?: number | null;
   offset?: number | null;
 };
@@ -25,10 +35,55 @@ export class ContentsService {
     const { limit, offset } = clampPaging(input.limit, input.offset);
     const q = input.q?.trim() ? toLikePattern(input.q.trim()) : null;
     const today = kstToday();
+    const regions = expandRegions(input.regions);
 
-    return input.category === ContentCategory.EVENT
-      ? this.listEvents(q, input.status ?? null, today, limit, offset)
-      : this.listPlaces(q, today, limit, offset);
+    if (input.category === ContentCategory.EVENT) {
+      const from = parseDateFilter(input.from, 'from');
+      const to = parseDateFilter(input.to, 'to');
+      if (from && to && from > to) {
+        throw new BadRequestException('from must not be after to');
+      }
+      return this.listEvents(
+        q,
+        input.status ?? null,
+        regions,
+        { from, to },
+        today,
+        limit,
+        offset,
+      );
+    }
+    return this.listPlaces(q, regions, today, limit, offset);
+  }
+
+  // 지역별 개수(필터 패널용). 지역 조건만 빼고 나머지(검색어·상태·기간)는 목록과 같다.
+  async regionCounts(
+    input: Omit<ListContentsInput, 'regions' | 'limit' | 'offset'>,
+  ): Promise<RegionCount[]> {
+    const q = input.q?.trim() ? toLikePattern(input.q.trim()) : null;
+    let base;
+    if (input.category === ContentCategory.EVENT) {
+      const from = parseDateFilter(input.from, 'from');
+      const to = parseDateFilter(input.to, 'to');
+      if (from && to && from > to) {
+        throw new BadRequestException('from must not be after to');
+      }
+      base = this.eventBase(
+        q,
+        input.status ?? null,
+        [],
+        { from, to },
+        kstToday(),
+      );
+    } else {
+      base = this.placeBase(q, []);
+    }
+    const rows = await base
+      .groupBy('regionKo')
+      .aggregate((a) => ({ count: a.count() }));
+    return mergeRegionCounts(
+      rows.map((r) => ({ region: r.regionKo, count: r.count })),
+    );
   }
 
   async detail(id: number): Promise<Content | null> {
@@ -38,17 +93,15 @@ export class ContentsService {
     return this.toContent(row, kstToday());
   }
 
-  // 행사: 진행 중 우선, 그다음 시작일이 가까운 순.
-  // 진행 중인 행사는 시작일이 오늘 이전, 예정 행사는 오늘 이후이므로 시작일 오름차순이면 이 순서가 된다.
-  // status를 지정하지 않으면 종료된 행사는 제외한다. (종료 행사 노출 정책은 팀 확정 전)
-  private async listEvents(
+  // 행사 조건(검색어·상태·지역·기간)을 건 컬렉션. 목록과 지역별 개수가 같은 조건을 쓴다.
+  private eventBase(
     q: string | null,
     status: EventStatusValue | null,
+    regions: string[],
+    period: { from: string | null; to: string | null },
     today: string,
-    limit: number,
-    offset: number,
-  ): Promise<ContentPage> {
-    const base = db.orm.public.Content.where((c) => {
+  ) {
+    return db.orm.public.Content.where((c) => {
       const parts = [c.category.eq('event'), c.isPublic.eq(true)];
       if (q) {
         parts.push(
@@ -60,7 +113,19 @@ export class ContentsService {
           ),
         );
       }
-      // 종료일이 없으면 시작일 하루만 진행한다.
+      if (regions.length > 0) {
+        parts.push(or(...regions.map((r) => c.regionKo.eq(r))));
+      }
+      // 기간: 하루라도 겹치는 행사. 종료일이 없으면 시작일 하루만 진행한다.
+      if (period.to) parts.push(c.startDate.lte(period.to));
+      if (period.from) {
+        parts.push(
+          or(
+            c.endDate.gte(period.from),
+            and(c.endDate.isNull(), c.startDate.gte(period.from)),
+          ),
+        );
+      }
       const notEnded = or(
         c.endDate.gte(today),
         and(c.endDate.isNull(), c.startDate.gte(today)),
@@ -81,6 +146,21 @@ export class ContentsService {
       }
       return and(...parts);
     });
+  }
+
+  // 행사: 진행 중 우선, 그다음 시작일이 가까운 순.
+  // 진행 중인 행사는 시작일이 오늘 이전, 예정 행사는 오늘 이후이므로 시작일 오름차순이면 이 순서가 된다.
+  // status를 지정하지 않으면 종료된 행사는 제외한다. (종료 행사 노출 정책은 팀 확정 전)
+  private async listEvents(
+    q: string | null,
+    status: EventStatusValue | null,
+    regions: string[],
+    period: { from: string | null; to: string | null },
+    today: string,
+    limit: number,
+    offset: number,
+  ): Promise<ContentPage> {
+    const base = this.eventBase(q, status, regions, period, today);
 
     const ended = status === EventStatusValue.ENDED;
     const [{ total }, rows] = await Promise.all([
@@ -98,15 +178,8 @@ export class ContentsService {
     return this.toPage(rows, total, offset, today);
   }
 
-  // 여행지: 이미지가 있는 항목 우선, 그다음 최근 수정순.
-  // "이미지 유무"는 정렬식으로 쓸 수 없어서, 이미지 있는 쪽 → 없는 쪽 순서로 두 구간을 이어 붙인다.
-  private async listPlaces(
-    q: string | null,
-    today: string,
-    limit: number,
-    offset: number,
-  ): Promise<ContentPage> {
-    const base = db.orm.public.Content.where((c) => {
+  private placeBase(q: string | null, regions: string[]) {
+    return db.orm.public.Content.where((c) => {
       const parts = [c.category.eq('place'), c.isPublic.eq(true)];
       if (q) {
         parts.push(
@@ -118,8 +191,23 @@ export class ContentsService {
           ),
         );
       }
+      if (regions.length > 0) {
+        parts.push(or(...regions.map((r) => c.regionKo.eq(r))));
+      }
       return and(...parts);
     });
+  }
+
+  // 여행지: 이미지가 있는 항목 우선, 그다음 최근 수정순.
+  // "이미지 유무"는 정렬식으로 쓸 수 없어서, 이미지 있는 쪽 → 없는 쪽 순서로 두 구간을 이어 붙인다.
+  private async listPlaces(
+    q: string | null,
+    regions: string[],
+    today: string,
+    limit: number,
+    offset: number,
+  ): Promise<ContentPage> {
+    const base = this.placeBase(q, regions);
     const withImage = base.where((c) => c.imageUrl.isNotNull());
     const withoutImage = base.where((c) => c.imageUrl.isNull());
 
