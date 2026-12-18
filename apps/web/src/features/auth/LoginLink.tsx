@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 // 로그인 뒤 지금 보던 화면으로 돌아오기 위한 주소(login 결과 표시는 뺀다).
-function useReturnTo() {
+export function useReturnTo() {
   const pathname = usePathname();
   const params = new URLSearchParams(useSearchParams().toString());
   params.delete('login');

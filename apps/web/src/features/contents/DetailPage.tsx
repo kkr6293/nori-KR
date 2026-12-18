@@ -1,11 +1,11 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import type { ContentCategory } from '@/gql/graphql';
 import { CommentSection } from '@/features/comments/CommentSection';
-import { fetchContent } from './api';
+import { fetchContent, fetchContentImages } from './api';
 import { STATUS_LABEL, formatDateRange, pickText } from './format';
 import { badge } from '@/components/ui.css';
+import { ImageGallery } from './ImageGallery';
 import { LocationMap } from './LocationMap';
 import * as styles from './DetailPage.css';
 
@@ -29,8 +29,12 @@ async function DetailContent({ category, params }: Props) {
   if (!/^\d{1,9}$/.test(rawId)) notFound();
 
   let content;
+  let extraImages: string[];
   try {
-    content = await fetchContent(Number(rawId));
+    [content, extraImages] = await Promise.all([
+      fetchContent(Number(rawId)),
+      fetchContentImages(Number(rawId)),
+    ]);
   } catch {
     return (
       <p className={styles.missing} role="alert">
@@ -47,28 +51,18 @@ async function DetailContent({ category, params }: Props) {
   const address = pickText(content.addressEn, content.addressKo);
   const region = pickText(content.regionEn, content.regionKo);
   const dates = formatDateRange(content.startDate, content.endDate);
-  const listHref = category === 'EVENT' ? '/events' : '/places';
+  const mainImages =
+    extraImages.length > 0
+      ? extraImages
+      : content.imageUrl
+        ? [content.imageUrl]
+        : [];
 
   return (
     <>
-      <Link href={listHref} className={styles.back}>
-        ← Back to {category === 'EVENT' ? 'events' : 'places'}
-      </Link>
-
       <div className={styles.layout}>
         <div className={styles.media}>
-          <div className={styles.hero}>
-            {content.imageUrl ? (
-              // oxlint-disable-next-line nextjs/no-img-element
-              <img
-                src={content.imageUrl}
-                alt={title}
-                className={styles.heroImage}
-              />
-            ) : (
-              <div className={styles.heroEmpty}>No image</div>
-            )}
-          </div>
+          <ImageGallery images={mainImages} title={title} />
         </div>
 
         <div className={styles.side}>

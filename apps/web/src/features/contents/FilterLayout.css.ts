@@ -10,55 +10,12 @@ export const toolbar = style({
 });
 
 export const summary = style({
-  fontSize: 15,
-  fontWeight: 600,
+  fontSize: 13,
+  fontWeight: 500,
+  lineHeight: 1.5,
   color: vars.color.textMuted,
 });
 
-// "Hide filters" 스위치
-export const toggle = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: vars.space.sm,
-  minHeight: vars.size.control,
-  padding: 0,
-  background: 'none',
-  border: 0,
-  font: 'inherit',
-  fontSize: 15,
-  fontWeight: 600,
-  color: 'inherit',
-  cursor: 'pointer',
-});
-
-export const track = style({
-  position: 'relative',
-  width: 44,
-  height: 24,
-  borderRadius: vars.radius.pill,
-  background: vars.color.border,
-  transition: 'background 0.15s',
-  selectors: {
-    '[aria-checked="true"] > &': { background: vars.color.text },
-  },
-});
-
-export const knob = style({
-  position: 'absolute',
-  top: 2,
-  left: 2,
-  width: 20,
-  height: 20,
-  borderRadius: '50%',
-  background: vars.color.surface,
-  boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
-  transition: 'transform 0.15s',
-  selectors: {
-    '[aria-checked="true"] > * > &': { transform: 'translateX(20px)' },
-  },
-});
-
-// 모바일은 한 열(필터 → 목록), 데스크톱은 왼쪽 패널 240px + 목록이다.
 export const noPanel = style({ display: 'block' });
 
 export const withPanel = style({
@@ -67,7 +24,7 @@ export const withPanel = style({
   gap: vars.space.md,
   '@media': {
     '(min-width: 900px)': {
-      gridTemplateColumns: '240px minmax(0, 1fr)',
+      gridTemplateColumns: '256px minmax(0, 1fr)',
       gap: vars.space.lg,
       alignItems: 'start',
     },
@@ -77,16 +34,22 @@ export const withPanel = style({
 export const results = style({ minWidth: 0 });
 
 export const panel = style({
-  display: 'flex',
+  // 모바일은 패널 대신 목록 위의 가로 필터 칩(MobileFilters)을 쓴다.
+  display: 'none',
   flexDirection: 'column',
   gap: vars.space.sm,
   '@media': {
     // 목록을 스크롤해도 패널이 고정 헤더 아래에 머문다.
     '(min-width: 900px)': {
+      display: 'flex',
       position: 'sticky',
       top: 88,
       maxHeight: 'calc(100svh - 112px)',
       overflowY: 'auto',
+      // 스크롤바는 섹션 오른쪽 바깥으로 빼고(여백 16px), 가늘고 연한 색으로 보인다.
+      paddingRight: 16,
+      scrollbarWidth: 'thin',
+      scrollbarColor: '#e3e6eb transparent',
     },
   },
 });
@@ -94,17 +57,18 @@ export const panel = style({
 // 접이식 섹션(제목을 누르면 선택지가 펼쳐진다)
 export const section = style({
   background: vars.color.surfaceSubtle,
-  borderRadius: vars.radius.md,
+  borderRadius: 6,
   padding: `0 ${vars.space.md}`,
 });
 
 export const sectionTitle = style({
+  fontSize: 15,
+  fontWeight: 700,
+  lineHeight: 1.5,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   minHeight: vars.size.control,
-  fontSize: 16,
-  fontWeight: 700,
   cursor: 'pointer',
   listStyle: 'none',
   selectors: {
@@ -132,13 +96,15 @@ export const options = style({
   flexDirection: 'column',
 });
 
-// 라디오처럼 보이는 선택지(링크). 선택된 것은 채워진 동그라미.
+// 체크 표시 선택지(링크). 선택된 것은 검은 동그라미 안에 흰 체크.
 export const option = style({
+  fontSize: 13,
+  fontWeight: 500,
+  lineHeight: 1.5,
   display: 'flex',
   alignItems: 'center',
   gap: vars.space.sm,
   minHeight: vars.size.control,
-  fontSize: 15,
   color: vars.color.textMuted,
   selectors: {
     '&::before': {
@@ -150,9 +116,155 @@ export const option = style({
       border: `2px solid ${vars.color.border}`,
       background: vars.color.surface,
     },
-    '&[aria-current="true"]': { color: vars.color.text, fontWeight: 700 },
+    '&[aria-current="true"]': { color: vars.color.text, fontWeight: 600 },
     '&[aria-current="true"]::before': {
-      border: `5px solid ${vars.color.text}`,
+      border: `2px solid ${vars.color.text}`,
+      background: `${vars.color.text} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.8 2.8L13 6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat`,
     },
   },
+});
+
+// 기간 필터: 날짜 두 칸과 적용 버튼
+export const dateForm = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: vars.space.md,
+  paddingBottom: vars.space.md,
+});
+
+export const dateField = style({
+  fontSize: 12,
+  fontWeight: 500,
+  lineHeight: 1.5,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: vars.space.xs,
+  color: vars.color.textMuted,
+});
+
+export const dateInput = style({
+  fontSize: 13,
+  fontWeight: 500,
+  lineHeight: 1.5,
+  minHeight: vars.size.chip,
+  padding: `0 ${vars.space.sm}`,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: 4,
+  background: vars.color.surface,
+  color: vars.color.text,
+  font: 'inherit',
+});
+
+export const dateActions = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: vars.space.sm,
+});
+
+export const applyButton = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '100%',
+  minHeight: vars.size.chip,
+  border: 0,
+  borderRadius: 4,
+  background: vars.color.text,
+  color: '#ffffff',
+  font: 'inherit',
+  fontSize: 13,
+  fontWeight: 500,
+  lineHeight: 1.5,
+  cursor: 'pointer',
+});
+
+export const clearLink = style({
+  fontSize: 13,
+  fontWeight: 500,
+  lineHeight: 1.5,
+  color: vars.color.textMuted,
+  textDecoration: 'underline',
+});
+
+// 선택지 더 보기 버튼(흰 바탕, 가운데 정렬)
+export const moreButton = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: vars.space.xs,
+  width: '100%',
+  minHeight: vars.size.chip,
+  margin: `0 0 ${vars.space.md}`,
+  border: 0,
+  borderRadius: 4,
+  background: vars.color.surface,
+  color: vars.color.text,
+  font: 'inherit',
+  fontSize: 13,
+  fontWeight: 500,
+  cursor: 'pointer',
+});
+
+export const moreArrow = style({
+  width: 6,
+  height: 6,
+  borderRight: `1.5px solid ${vars.color.textMuted}`,
+  borderBottom: `1.5px solid ${vars.color.textMuted}`,
+  transform: 'rotate(45deg) translateY(-2px)',
+});
+
+export const moreArrowOpen = style([
+  moreArrow,
+  { transform: 'rotate(-135deg) translateY(-2px)' },
+]);
+
+// 선택지 오른쪽 끝의 개수
+export const optionCount = style({
+  marginLeft: 'auto',
+  fontSize: 13,
+  fontWeight: 400,
+  color: vars.color.textMuted,
+  fontVariantNumeric: 'tabular-nums',
+});
+
+// 목록 위 줄 오른쪽 끝 검색창 (입력칸 + 돋보기 버튼)
+export const searchWrap = style({ width: 260, maxWidth: '55%' });
+
+export const searchForm = style({
+  display: 'flex',
+  alignItems: 'center',
+  width: '100%',
+  minHeight: vars.size.chip,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: 4,
+  background: vars.color.surface,
+  selectors: {
+    '&:focus-within': { borderColor: vars.color.text },
+  },
+});
+
+export const searchInput = style({
+  flex: 1,
+  minWidth: 0,
+  height: '100%',
+  padding: `0 ${vars.space.md}`,
+  border: 0,
+  outline: 'none',
+  background: 'transparent',
+  color: vars.color.text,
+  font: 'inherit',
+  fontSize: 13,
+});
+
+export const searchButton = style({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: 0,
+  width: vars.size.chip,
+  height: vars.size.chip,
+  border: 0,
+  background: 'transparent',
+  color: vars.color.textMuted,
+  cursor: 'pointer',
 });

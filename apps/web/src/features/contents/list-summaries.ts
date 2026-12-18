@@ -1,0 +1,78 @@
+// 목록 카드의 한 줄 소개(영문). 원본 설명이 길고 없는 행사도 있어 현재 목록(진행 중·예정) 행사에 맞춰 직접 썼다.
+// 여기에 없는 행사·여행지는 "An event(place) in 지역" 형태로 대신한다. 정식 기능이 되면 DB 컬럼이나 번역 결과로 대체한다.
+const SUMMARIES: Record<number, string> = {
+  16138: 'A lively live-painting performance full of color.',
+  15582: 'A drone and laser light show over Gwangalli Beach.',
+  15607: 'A traditional Korean music performance in Insadong.',
+  15642: 'Traditional ceremonies including the Namsan beacon fire ritual.',
+  15795: 'The royal guard changing ceremony at Seoul’s palaces.',
+  16291: 'A traditional guard ceremony at Sungnyemun Gate.',
+  16372: 'A guided architecture tour of Dongdaemun Design Plaza.',
+  15929: 'A royal palace stroll re-created at Incheon Airport.',
+  16285: 'A year-long celebration of Korea’s islands.',
+  16221: 'Performing arts programs for everyone at the National Theater.',
+  16277: 'Free street performances around Seoul.',
+  15725: 'Cultural performances and events at Seoul Plaza.',
+  16136: 'A special exhibition on the roots of K-culture at Cheong Wa Dae.',
+  15751: 'The world’s largest magic festival, held in Busan.',
+  15939: 'A fireworks festival lighting up Unjeong Lake Park.',
+  16383: 'A BIG architecture exhibition on bold, experimental design.',
+  16365: 'Black-and-white masterworks from 20th-century photographers.',
+  16121: 'A Christmas village at the Busan Cinema Center.',
+  15940: 'A night Christmas market at Ulsan Grand Park.',
+  16180: 'A winter light festival at Haeundae Beach.',
+  16207: 'Winter local-food pop-up stores in Gangneung.',
+  16252: 'A Christmas market in front of Waegwan Station.',
+  15520: 'Media art and winter shows around Samseong Station.',
+  15581: 'A Christmas tree light festival on Gwangbokro Street.',
+  15924: 'A vintage Christmas market at Incheon Sangsang Platform.',
+  15889: 'Ice fishing and farm activities in Yangpyeong.',
+  15590: 'A Christmas market at Gwanghwamun Square.',
+  15800: 'A winter media art festival at Gwanghwamun Square.',
+  15802: 'Seoul’s signature night festival of glowing lanterns.',
+  16087: 'A 21-night winter light display at Cheonggye Plaza.',
+  16117: 'A theater play about a journey to the Terracotta Army.',
+  15799: 'A winter light show on the walls of DDP.',
+  15927: 'A winter light festival along Oncheoncheon Stream.',
+  16033: 'A Christmas market with gifts and activities in Iksan.',
+  16175: 'A winter night light festival in Hampyeong.',
+  16194: 'A twinkling Christmas garden festival in Hoengseong.',
+  15722: 'A stationery and illustration fair for creators.',
+  16167: 'A year-end riverside festival along the Han River.',
+  16325: 'A Christmas and dessert market in Incheon.',
+  16289: 'A showcase of small-scale makers and their craft.',
+  16217: 'Hands-on science booths for kids and families.',
+  16363: 'Korea’s big winter shopping and tourism festival.',
+  15675: 'A winter beach festival with lights and music in Boryeong.',
+  15844: 'A light art festival at Suseongmot Lake.',
+  16148: 'A winter valley festival an hour from Seoul.',
+  15515: 'Welcome the first sunrise of the year at Ganjeolgot.',
+  15811: 'A sunset and sunrise send-off at Maryangjin Port.',
+  15998: 'A New Year’s Eve countdown festival in Jeonju.',
+  16003: 'New Year sunrise events and fireworks in Gangneung.',
+  16036: 'Winter tours of 64 attractions in Yangpyeong.',
+  16109: 'A New Year countdown celebration at Gwangalli Beach.',
+  15589: 'A New Year sunrise festival on Achasan Mountain.',
+  16140: 'A winter trout fishing festival in Pyeongchang.',
+  16362: 'A quirky New Year bare-body marathon in Daejeon.',
+  15894: 'Ice fishing at the famous Hwacheon mountain trout festival.',
+  16086: 'Ice trekking along the snowy Hantangang River.',
+  15545: 'A roasted chestnut festival in Gongju.',
+  15782: 'A dried persimmon festival in Sangju.',
+  15906: 'A dried persimmon festival in Yeongdong.',
+  15769: 'A beauty fair for vegan and halal brands at COEX.',
+  16361: 'A content expo for animation, games and webtoons.',
+};
+
+export function listSummary(
+  id: number,
+  category: string,
+  region: string | null,
+): string | null {
+  const written = category === 'EVENT' ? SUMMARIES[id] : undefined;
+  if (written) return written;
+  if (!region) return null;
+  return category === 'EVENT'
+    ? `An event in ${region}.`
+    : `A place to visit in ${region}.`;
+}

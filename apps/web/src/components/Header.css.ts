@@ -1,12 +1,13 @@
 import { createVar, style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
-// 헤더 색은 이 변수로 바꾼다. 배너(사진) 위에서는 흰 글자, 스크롤하면 흰 배경.
+// 헤더 색은 이 변수로 바꾼다.
 const fg = createVar();
 const fgMuted = createVar();
 const accent = createVar();
 
 export const header = style({
+  position: 'sticky',
   top: 0,
   left: 0,
   right: 0,
@@ -14,20 +15,6 @@ export const header = style({
   color: fg,
   transition: 'background-color 0.2s ease, border-color 0.2s ease',
   borderBottom: '1px solid transparent',
-});
-
-// 첫 화면: 이미지 위에 겹치도록 화면에 고정한다.
-export const fixedPosition = style({ position: 'fixed' });
-// 그 밖의 화면: 평소처럼 위에 붙는다.
-export const stickyPosition = style({ position: 'sticky' });
-
-export const overlay = style({
-  vars: {
-    [fg]: '#ffffff',
-    [fgMuted]: 'rgba(255, 255, 255, 0.85)',
-    [accent]: '#ffffff',
-  },
-  background: 'transparent',
 });
 
 export const solid = style({
@@ -46,10 +33,10 @@ export const inner = style({
   padding: `0 ${vars.space.md}`,
   display: 'grid',
   alignItems: 'center',
-  // 모바일: 첫 줄 로고·아이콘, 둘째 줄 카테고리(가로 스크롤)
+  // 모바일: 한 줄에 로고·아이콘·햄버거(카테고리는 햄버거 메뉴 안)
   gridTemplateColumns: '1fr auto',
-  gridTemplateAreas: '"logo actions" "nav nav"',
-  gridTemplateRows: '56px 44px',
+  gridTemplateAreas: '"logo actions"',
+  gridTemplateRows: '56px',
   '@media': {
     // 데스크톱: 한 줄
     '(min-width: 768px)': {
@@ -72,7 +59,8 @@ export const logo = style({
 
 export const nav = style({
   gridArea: 'nav',
-  display: 'flex',
+  // 모바일에서는 숨기고 햄버거 메뉴로 보여 준다.
+  display: 'none',
   alignSelf: 'stretch',
   minWidth: 0,
   overflowX: 'auto',
@@ -81,6 +69,7 @@ export const nav = style({
   marginLeft: `calc(${vars.space.xs} * -1)`,
   '@media': {
     '(min-width: 768px)': {
+      display: 'flex',
       justifySelf: 'center',
       marginLeft: 0,
       overflowX: 'visible',
@@ -136,4 +125,54 @@ export const iconButton = style({
     // 아직 없는 기능은 흐리게 보여 준다.
     '&:disabled': { opacity: 0.45, cursor: 'default' },
   },
+});
+
+// 모바일 햄버거 버튼(데스크톱에서는 숨김)
+export const menuButton = style({
+  '@media': { '(min-width: 768px)': { display: 'none' } },
+});
+
+// 햄버거를 누르면 헤더 아래로 펼쳐지는 카테고리 목록(모바일만)
+export const menuBackdrop = style({
+  position: 'fixed',
+  inset: 0,
+  top: 56,
+  zIndex: -1,
+  background: 'rgba(26, 29, 35, 0.35)',
+  '@media': { '(min-width: 768px)': { display: 'none' } },
+});
+
+export const menuPanel = style({
+  position: 'absolute',
+  top: '100%',
+  left: 0,
+  right: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  padding: `0 ${vars.space.md} ${vars.space.sm}`,
+  background: vars.color.surface,
+  borderBottom: `1px solid ${vars.color.divider}`,
+  '@media': { '(min-width: 768px)': { display: 'none' } },
+});
+
+export const menuItem = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  minHeight: 52,
+  fontSize: 17,
+  fontWeight: 600,
+  color: vars.color.text,
+  borderTop: `1px solid ${vars.color.divider}`,
+  selectors: {
+    '&:first-child': { borderTop: 0 },
+    '&[aria-current="page"]': { color: vars.color.primary },
+    '&[aria-disabled="true"]': { color: vars.color.textMuted, opacity: 0.7 },
+  },
+});
+
+export const menuSoon = style({
+  fontSize: 12,
+  fontWeight: 400,
+  color: vars.color.textMuted,
 });

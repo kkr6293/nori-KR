@@ -47,6 +47,8 @@ TourAPI 국문 서비스에서 여행지·행사를 가져온다. 상세와 호�
 
 GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 쿼리 예시는 [docs/API.md](docs/API.md), 코드는 `apps/api/src/contents`.
 
+- 지역(`regions`, 국문 시·도 이름)·기간(`from`/`to`, 행사만) 필터를 선택 인자로 더했다(2026-12-17, 팀 합의 전 추가라 확인 필요). 지역별 개수는 `contentRegionCounts`로 가져온다. 가격은 원본에 없어 필터가 없다.
+- 상세 이미지 목록은 `contentImages(id)`(2026-12-18 추가, 팀 합의 전). 상세를 열 때 TourAPI `detailImage2`를 1회 부르고 6시간 기억한다(한도를 같이 쓰므로 주의, 실패하면 대표 이미지만).
 - 종료 행사는 기본 목록에서 제외(`status: ENDED`로만 조회). 팀 확정 전 임시 정책이다.
 - 행사 상태 계산(`event-status.ts`)은 순수 함수다. 날짜 규칙을 바꾸면 `test/unit`도 함께 고친다.
 - 테스트는 `pnpm --filter api test`. `env/.env.test`가 없으면 vitest가 시작되지 않는다.
@@ -55,6 +57,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 상세 댓글(조회·작성·삭제)과 Google 로그인(토큰 방식)은 구현됐다. 규칙은 [docs/API.md](docs/API.md)의 "댓글"·"로그인" 절. **Google OAuth 클라이언트가 아직 없어 실제 Google 로그인은 시험하지 못했다.**
 
+- 시연용 댓글은 `pnpm --filter api db:seed:comments`로 넣는다(기존 데이터를 지우지 않고 가짜 회원 4명과 댓글 15건을 추가, 여러 번 실행해도 중복 없음). 전체 초기화인 `db:seed`와 다르다.
 - 삭제는 작성자 본인 또는 관리자만. 수정 기능은 정책 미확정이라 만들지 않았다.
 - 로그인: 전용 화면 `/login`(왼쪽 사진, 오른쪽 Google 버튼) → 웹이 Google 동의 화면 → 콜백에서 API `loginWithGoogle`로 토큰을 받아 httpOnly 쿠키(`nori_token`)에 저장하고, API 요청에 `Authorization: Bearer`로 보낸다. 코드는 API `apps/api/src/auth`, 웹 `app/auth/google`·`proxy.ts`·`lib/viewer.ts`·`features/auth`.
 - 클라이언트 ID·비밀값과 토큰 서명 비밀값은 환경변수로만 둔다(채팅·코드·문서에 적지 않는다).
@@ -63,7 +66,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 웹 화면
 
-메인(`/`, 배너만, 임시), 행사 목록(`/events`), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/WEB.md](docs/WEB.md), 코드는 `apps/web/src`.
+행사 목록(`/events`, `/`는 여기로 이동), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/WEB.md](docs/WEB.md), 코드는 `apps/web/src`.
 
 - Next.js는 기존 버전과 다르다(`cacheComponents`). 작업 전에 `apps/web/node_modules/next/dist/docs/`를 읽고, 요청 시점 값(`searchParams`, `params`, API 호출)은 `<Suspense>` 안쪽에서 읽는다.
 - GraphQL 쿼리를 바꾸면 API를 띄운 상태에서 `pnpm graphql-codegen`(apps/web)을 실행한다. `src/gql`은 생성물이라 직접 수정하지 않는다.
@@ -74,7 +77,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 ## 서비스 요약
 
 - 카테고리 2개: **여행지**(상시), **행사**(시작·종료일 있음)
-- 행사 목록은 `/events`이고 `/`는 따로 만드는 메인 페이지다(2026-12-16 변경, 기존: 행사 목록이 첫 화면·별도 랜딩 없음). `docs/PLAN.md`는 팀 합의 후 고친다. 메인은 나중에 없어질 수 있다.
+- 행사 목록은 `/events`이고 `/`는 `/events`로 이동한다(2026-12-18, 2026-12-16에 만든 메인 페이지를 없앰. 첫 화면이 행사 목록이던 `docs/PLAN.md`와 같아짐).
 - 데이터: TourAPI 단일 소스, 전국, 여행지 유형 12/14. 행사와 여행지는 서로 연결하지 않는다.
 - UI·데이터는 영어를 지원한다.
 - 로그인: Google만 지원, 이메일 가입 없음.

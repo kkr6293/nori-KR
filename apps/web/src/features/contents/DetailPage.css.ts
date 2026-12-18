@@ -2,9 +2,10 @@ import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
 export const page = style({
-  maxWidth: 1200,
+  // 목록 화면과 같은 폭·좌우 여백
+  maxWidth: 1400,
   margin: '0 auto',
-  padding: `${vars.space.sm} ${vars.space.md} ${vars.space.xl}`,
+  padding: `100px ${vars.space.md} ${vars.space.xl}`,
 });
 
 // 모바일은 한 열(이미지 → 정보), 데스크톱은 왼쪽 이미지·오른쪽 정보의 두 열이다.
@@ -14,8 +15,8 @@ export const layout = style({
   gap: vars.space.lg,
   '@media': {
     '(min-width: 900px)': {
-      gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
-      gap: vars.space.xl,
+      gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+      gap: 0,
       alignItems: 'start',
     },
   },
@@ -26,49 +27,27 @@ export const media = style({
   '@media': {
     '(min-width: 900px)': {
       position: 'sticky',
-      top: 88, // 고정 헤더(약 64px) 아래
+      top: 88, // 위에 붙는 헤더(약 64px) 아래
+      paddingRight: 48,
     },
   },
 });
 
-export const side = style({ minWidth: 0 });
+// 데스크톱에서는 이미지와 정보 사이에 세로선을 둔다.
+export const side = style({
+  minWidth: 0,
+  '@media': {
+    '(min-width: 900px)': {
+      paddingLeft: 48,
+      borderLeft: `1px solid ${vars.color.divider}`,
+    },
+  },
+});
 
 export const comments = style({
-  maxWidth: 720,
   marginTop: vars.space.xl,
-});
-
-// 누르기 쉽도록 높이를 확보한 뒤로 가기 링크
-export const back = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  minHeight: vars.size.control,
-  color: vars.color.textMuted,
-  fontSize: 15,
-  fontWeight: 600,
-});
-
-// 이미지는 자르지 않고 전체를 보여 준다. 원본 비율을 유지한 채 칸 너비에 맞춰 줄이고,
-// 세로로 너무 길면 화면 높이를 넘지 않게 줄인다(남는 좌우는 배경색).
-export const hero = style({
-  borderRadius: vars.radius.lg,
-  overflow: 'hidden',
-  background: vars.color.surfaceMuted,
-});
-
-export const heroImage = style({
-  display: 'block',
-  width: '100%',
-  height: 'auto',
-  maxHeight: 'calc(100svh - 120px)',
-  objectFit: 'contain',
-});
-
-export const heroEmpty = style({
-  aspectRatio: '16 / 10',
-  display: 'grid',
-  placeItems: 'center',
-  color: vars.color.textMuted,
+  paddingTop: vars.space.lg,
+  borderTop: `1px solid ${vars.color.divider}`,
 });
 
 export const head = style({
@@ -86,38 +65,34 @@ export const title = style({
 
 export const subtitle = style({ color: vars.color.textMuted });
 
-// 정보 목록: 라벨과 값을 한 줄씩, 줄 사이는 얇은 구분선으로 나눈다.
+// 정보 목록: 라벨과 값을 한 줄씩, 영역 사이는 얇은 선으로 나눈다.
 export const info = style({
   display: 'grid',
-  gridTemplateColumns: '96px 1fr',
+  gridTemplateColumns: '88px 1fr',
   margin: `${vars.space.lg} 0 0`,
-  padding: `0 ${vars.space.lg}`,
-  background: vars.color.surfaceSubtle,
-  border: `1px solid ${vars.color.border}`,
-  borderRadius: vars.radius.lg,
+  padding: `${vars.space.md} 0`,
+  borderTop: `1px solid ${vars.color.divider}`,
+  rowGap: 14,
 });
-
-const row = {
-  padding: `14px 0`,
-  selectors: {
-    '&:nth-child(n+3)': { borderTop: `1px solid ${vars.color.border}` },
-  },
-};
 
 export const label = style({
-  ...row,
-  paddingRight: vars.space.md,
   color: vars.color.textMuted,
-  fontWeight: 600,
-  fontSize: 15,
+  fontSize: 14,
 });
 
-export const value = style({ ...row, margin: 0, overflowWrap: 'anywhere' });
+export const value = style({
+  margin: 0,
+  fontSize: 15,
+  overflowWrap: 'anywhere',
+});
 
-export const section = style({ marginTop: vars.space.xl });
+export const section = style({
+  padding: `${vars.space.lg} 0`,
+  borderTop: `1px solid ${vars.color.divider}`,
+});
 
 export const sectionTitle = style({
-  fontSize: 20,
+  fontSize: 18,
   fontWeight: 700,
   letterSpacing: '-0.02em',
   marginBottom: vars.space.md,
@@ -126,7 +101,7 @@ export const sectionTitle = style({
 export const text = style({
   whiteSpace: 'pre-line',
   lineHeight: 1.75,
-  fontSize: 17,
+  fontSize: 16,
 });
 
 export const link = style({

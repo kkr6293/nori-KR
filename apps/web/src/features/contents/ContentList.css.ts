@@ -1,14 +1,25 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 import { buttonSecondary } from '@/components/ui.css';
+import { withPanel } from './FilterLayout.css';
 
-export const grid = style({
+// 가로 행 목록: 한 열, 필터 패널 옆에서도 넓으면 두 열
+export const rows = style({
   display: 'grid',
-  gap: `${vars.space.lg} ${vars.space.md}`,
-  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  columnGap: 56,
   listStyle: 'none',
   padding: 0,
   margin: 0,
+  '@media': {
+    '(min-width: 1200px)': {
+      selectors: {
+        [`${withPanel} &`]: {
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+        },
+      },
+    },
+  },
 });
 
 export const footer = style({
@@ -19,7 +30,21 @@ export const footer = style({
   marginTop: vars.space.xl,
 });
 
-export const button = buttonSecondary;
+// 흰 배경에 테두리만 있는 알약 모양(모서리 최대) 버튼. 높이·글자는 필터 지역의 더 보기 버튼과 같다.
+export const button = style([
+  buttonSecondary,
+  {
+    gap: vars.space.xs,
+    minHeight: vars.size.chip,
+    padding: `0 ${vars.space.lg}`,
+    border: `1px solid ${vars.color.border}`,
+    borderRadius: vars.radius.pill,
+    background: vars.color.surface,
+    fontSize: 13,
+    fontWeight: 500,
+    lineHeight: 1.5,
+  },
+]);
 
 export const error = style({ color: vars.color.danger, fontSize: 14 });
 

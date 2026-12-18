@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { ContentCard, type ContentCardData } from '@/components/ContentCard';
+import type { ContentCardData } from '@/components/ContentRow';
+import { ContentRow } from '@/components/ContentRow';
 import { loadMoreContents } from './actions';
 import * as styles from './ContentList.css';
+import * as filterStyles from './FilterLayout.css';
 
 type Props = {
   initialItems: ContentCardData[];
@@ -11,6 +13,9 @@ type Props = {
   category: string;
   q?: string | undefined;
   status?: string | undefined;
+  regions?: string[] | undefined;
+  from?: string | undefined;
+  to?: string | undefined;
 };
 
 // 첫 페이지는 서버에서 받아 오고, "더 보기"는 Server Action으로 이어서 받는다.
@@ -21,6 +26,9 @@ export function ContentList({
   category,
   q,
   status,
+  regions,
+  from,
+  to,
 }: Props) {
   const [items, setItems] = useState(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -39,6 +47,9 @@ export function ContentList({
           category,
           q,
           status,
+          regions,
+          from,
+          to,
           offset: items.length,
         });
         setItems((prev) => [...prev, ...page.items]);
@@ -51,10 +62,10 @@ export function ContentList({
 
   return (
     <>
-      <ul className={styles.grid}>
+      <ul className={styles.rows}>
         {items.map((item) => (
           <li key={item.id}>
-            <ContentCard item={item} />
+            <ContentRow item={item} />
           </li>
         ))}
       </ul>
@@ -72,6 +83,7 @@ export function ContentList({
             disabled={pending}
           >
             {pending ? 'Loading…' : 'Show more'}
+            <span className={filterStyles.moreArrow} aria-hidden />
           </button>
         </div>
       )}

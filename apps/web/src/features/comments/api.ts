@@ -7,7 +7,7 @@ import {
   DeleteCommentDocument,
 } from './queries';
 
-export const COMMENT_PAGE_SIZE = 10;
+export const COMMENT_PAGE_SIZE = 6;
 
 export async function fetchComments(contentId: number, offset = 0) {
   const data = await graphqlClient.request(

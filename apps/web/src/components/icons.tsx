@@ -18,12 +18,6 @@ export const SearchIcon = () => (
   </svg>
 );
 
-export const HeartIcon = () => (
-  <svg {...base}>
-    <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.5 2.6c0 5.6-7.5 10.2-7.5 10.2Z" />
-  </svg>
-);
-
 export const UserIcon = () => (
   <svg {...base}>
     <circle cx="12" cy="8.5" r="3.8" />
@@ -40,5 +34,17 @@ export const ChevronLeftIcon = () => (
 export const ChevronRightIcon = () => (
   <svg {...base} width={14} height={14}>
     <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+  </svg>
+);
+
+export const MenuIcon = () => (
+  <svg {...base}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+
+export const CloseIcon = () => (
+  <svg {...base}>
+    <path d="m6 6 12 12M18 6 6 18" />
   </svg>
 );

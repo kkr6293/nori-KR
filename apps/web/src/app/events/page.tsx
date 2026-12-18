@@ -9,8 +9,9 @@ export default function EventsPage({
     <ListPage
       category="EVENT"
       basePath="/events"
-      title="Events in Korea"
-      description="Festivals, performances and exhibitions happening around the country."
+      eyebrow="Festival Collection"
+      heading={['Discover Korea’s seasons,', 'one festival at a time']}
+      description="Explore festivals and events across the country, from glowing winter lights to New Year sunrises. Filter by region and dates to find the one that fits your trip."
       searchParams={searchParams}
     />
   );

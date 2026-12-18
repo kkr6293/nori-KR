@@ -9,8 +9,9 @@ export default function PlacesPage({
     <ListPage
       category="PLACE"
       basePath="/places"
-      title="Places to visit"
-      description="Sights, landmarks and cultural venues across Korea."
+      eyebrow="Travel Collection"
+      heading={['Find places worth', 'the journey']}
+      description="Explore sights, landmarks and cultural venues across the country. Filter by region to find places that fit your route."
       searchParams={searchParams}
     />
   );
