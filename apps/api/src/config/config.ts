@@ -13,7 +13,7 @@ const envSchema = z.object({
   AUTH_TOKEN_SECRET: z.string().min(32).optional(),
   // 설명 영어 번역(Gemini)용. 키가 없으면 번역만 건너뛴다. 모델 이름은 Google AI Studio에서 확인한다.
   GEMINI_API_KEY: z.string().min(1).optional(),
-  GEMINI_MODEL: z.string().min(1).default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
   // Google OAuth 클라이언트. 없으면 Google 로그인을 쓸 수 없다.
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
