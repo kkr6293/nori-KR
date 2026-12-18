@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
-import { buttonPrimary } from '@/components/ui.css';
+import { buttonPrimary, buttonSecondary } from '@/components/ui.css';
 
 export const section = style({ marginTop: vars.space.xl });
 
@@ -80,6 +80,37 @@ export const head = style({
   minHeight: 28,
 });
 
+// 프로필 사진 + 이름
+export const authorRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: vars.space.sm,
+  minWidth: 0,
+});
+
+export const avatar = style({
+  flexShrink: 0,
+  width: 28,
+  height: 28,
+  borderRadius: '50%',
+  objectFit: 'cover',
+  background: vars.color.surfaceMuted,
+});
+
+export const avatarFallback = style({
+  flexShrink: 0,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 28,
+  height: 28,
+  borderRadius: '50%',
+  background: vars.color.surfaceMuted,
+  color: vars.color.textMuted,
+  fontSize: 13,
+  fontWeight: 700,
+});
+
 export const author = style({
   fontWeight: 700,
   fontSize: 16,
@@ -154,6 +185,36 @@ export const deleteButton = style({
     '&:disabled': { opacity: 0.5, cursor: 'default' },
   },
 });
+
+// 메뉴의 "Edit" 항목(삭제와 같은 모양, 글자색만 기본색)
+export const editButton = style([deleteButton, { color: vars.color.text }]);
+
+// 댓글 제자리 수정: 본문 자리에 입력창이 나타나고 아래에 글자 수·Cancel·Save가 있다.
+export const editBox = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: vars.space.sm,
+  marginTop: vars.space.md,
+});
+
+export const editTextarea = style([textarea, { minHeight: 80 }]);
+
+export const editActions = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: vars.space.md,
+});
+
+export const editButtons = style({
+  display: 'flex',
+  gap: vars.space.sm,
+});
+
+export const cancel = buttonSecondary;
+
+// 수정한 댓글에 날짜 옆에 붙는 "(edited)"
+export const edited = style({ marginLeft: vars.space.xs });
 
 export const empty = style({
   color: vars.color.textMuted,

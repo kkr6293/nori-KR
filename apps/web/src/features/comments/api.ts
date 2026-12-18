@@ -5,6 +5,7 @@ import {
   CommentsDocument,
   CreateCommentDocument,
   DeleteCommentDocument,
+  UpdateCommentDocument,
 } from './queries';
 
 export const COMMENT_PAGE_SIZE = 6;
@@ -25,6 +26,15 @@ export async function createComment(contentId: number, body: string) {
     await viewerHeaders(),
   );
   return data.createComment;
+}
+
+export async function updateComment(id: number, body: string) {
+  const data = await graphqlClient.request(
+    UpdateCommentDocument,
+    { id, body },
+    await viewerHeaders(),
+  );
+  return data.updateComment;
 }
 
 export async function deleteComment(id: number) {

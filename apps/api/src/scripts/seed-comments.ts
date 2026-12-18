@@ -161,11 +161,14 @@ for (const [contentId, googleId, daysAgo, body] of COMMENTS) {
     skipped += 1;
     continue;
   }
+  const createdAt = new Date(Date.now() - daysAgo * DAY);
   await db.orm.public.Comment.create({
     contentId,
     userId,
     body,
-    createdAt: new Date(Date.now() - daysAgo * DAY),
+    createdAt,
+    // 시드 댓글이 "(edited)"로 보이지 않도록 수정 시각을 작성 시각과 같게 둔다.
+    updatedAt: createdAt,
   });
   added += 1;
 }

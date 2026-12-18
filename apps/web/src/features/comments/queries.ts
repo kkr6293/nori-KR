@@ -10,6 +10,8 @@ export const CommentsDocument = graphql(`
         body
         createdAt
         canDelete
+        canEdit
+        edited
         author {
           displayName
           pictureUrl
@@ -26,6 +28,8 @@ export const CreateCommentDocument = graphql(`
       body
       createdAt
       canDelete
+      canEdit
+      edited
       author {
         displayName
         pictureUrl
@@ -37,5 +41,22 @@ export const CreateCommentDocument = graphql(`
 export const DeleteCommentDocument = graphql(`
   mutation DeleteComment($id: Int!) {
     deleteComment(id: $id)
+  }
+`);
+
+export const UpdateCommentDocument = graphql(`
+  mutation UpdateComment($id: Int!, $body: String!) {
+    updateComment(id: $id, body: $body) {
+      id
+      body
+      createdAt
+      canDelete
+      canEdit
+      edited
+      author {
+        displayName
+        pictureUrl
+      }
+    }
   }
 `);

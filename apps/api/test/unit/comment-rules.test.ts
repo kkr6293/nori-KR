@@ -2,7 +2,9 @@ import {
   COMMENT_MAX_LENGTH,
   COMMENT_MAX_LIMIT,
   canDeleteComment,
+  canEditComment,
   clampCommentPaging,
+  isEditedComment,
   commentBodySchema,
 } from '../../src/comments/comment-rules.js';
 
@@ -56,5 +58,38 @@ describe('clampCommentPaging', () => {
       limit: COMMENT_MAX_LIMIT,
       offset: 0,
     });
+  });
+});
+
+describe('canEditComment', () => {
+  const comment = { userId: 1 };
+
+  it('작성자 본인만 수정할 수 있다', () => {
+    expect(canEditComment(comment, { id: 1 })).toBe(true);
+    expect(canEditComment(comment, { id: 2 })).toBe(false);
+  });
+
+  it('비로그인은 수정할 수 없다', () => {
+    expect(canEditComment(comment, null)).toBe(false);
+  });
+});
+
+describe('isEditedComment', () => {
+  const created = new Date('2026-12-18T00:00:00.000Z');
+
+  it('수정 시각이 작성 시각과 같으면 수정된 댓글이 아니다', () => {
+    expect(isEditedComment(created, created)).toBe(false);
+  });
+
+  it('1초 이내의 차이는 수정으로 보지 않는다', () => {
+    expect(isEditedComment(created, new Date(created.getTime() + 1000))).toBe(
+      false,
+    );
+  });
+
+  it('1초보다 뒤에 수정되면 수정된 댓글이다', () => {
+    expect(isEditedComment(created, new Date(created.getTime() + 1001))).toBe(
+      true,
+    );
   });
 });

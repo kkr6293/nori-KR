@@ -28,6 +28,14 @@ export class Comment {
   // 요청한 사용자가 이 댓글을 삭제할 수 있는지 (본인 또는 관리자)
   @Field(() => Boolean)
   canDelete: boolean;
+
+  // 요청한 사용자가 이 댓글을 수정할 수 있는지 (작성자 본인만)
+  @Field(() => Boolean)
+  canEdit: boolean;
+
+  // 작성 뒤에 수정된 댓글인지("(edited)" 표시용)
+  @Field(() => Boolean)
+  edited: boolean;
 }
 
 @ObjectType()

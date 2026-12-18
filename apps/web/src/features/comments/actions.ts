@@ -6,6 +6,7 @@ import {
   deleteComment,
   errorMessage,
   fetchComments,
+  updateComment,
 } from './api';
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -40,6 +41,20 @@ export async function submitComment(
     return { ok: false, error: 'Please log in to comment.' };
   try {
     return { ok: true, data: await createComment(contentId, body) };
+  } catch (e) {
+    return { ok: false, error: errorMessage(e) };
+  }
+}
+
+export async function editComment(
+  id: number,
+  body: string,
+): Promise<Result<Awaited<ReturnType<typeof updateComment>>>> {
+  if (!isId(id) || typeof body !== 'string') {
+    return { ok: false, error: 'Invalid request.' };
+  }
+  try {
+    return { ok: true, data: await updateComment(id, body) };
   } catch (e) {
     return { ok: false, error: errorMessage(e) };
   }

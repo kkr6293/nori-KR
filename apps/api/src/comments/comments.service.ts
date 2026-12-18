@@ -10,8 +10,10 @@ import type { Viewer } from '../auth/auth.service.js';
 import type { Comment, CommentPage } from './comment.model.js';
 import {
   canDeleteComment,
+  canEditComment,
   clampCommentPaging,
   commentBodySchema,
+  isEditedComment,
 } from './comment-rules.js';
 import { AuthService } from '../auth/auth.service.js';
 
@@ -20,6 +22,7 @@ type CommentRow = {
   userId: number;
   body: string;
   createdAt: Date;
+  updatedAt: Date;
 };
 
 @Injectable()
@@ -87,6 +90,29 @@ export class CommentsService {
     return this.toComment(row, viewer, viewer);
   }
 
+  // 본인 댓글만 고칠 수 있다. 내용이 그대로면 수정으로 치지 않는다("(edited)"가 붙지 않는다).
+  async update(id: number, rawBody: string, viewer: Viewer): Promise<Comment> {
+    const parsed = commentBodySchema.safeParse(rawBody);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.issues[0]?.message);
+    }
+    const comment = await db.orm.public.Comment.first({ id });
+    if (!comment) throw new NotFoundException('댓글을 찾을 수 없습니다.');
+    if (!canEditComment(comment, viewer)) {
+      throw new ForbiddenException('이 댓글을 수정할 권한이 없습니다.');
+    }
+    if (comment.body === parsed.data) {
+      return this.toComment(comment, viewer, viewer);
+    }
+
+    const updated = await db.orm.public.Comment.where({ id }).update({
+      body: parsed.data,
+      updatedAt: new Date(),
+    });
+    if (!updated) throw new NotFoundException('댓글을 찾을 수 없습니다.');
+    return this.toComment(updated, viewer, viewer);
+  }
+
   async remove(id: number, viewer: Viewer): Promise<boolean> {
     const comment = await db.orm.public.Comment.first({ id });
     if (!comment) throw new NotFoundException('댓글을 찾을 수 없습니다.');
@@ -116,6 +142,8 @@ export class CommentsService {
         pictureUrl: author.pictureUrl,
       },
       canDelete: canDeleteComment(row, viewer),
+      canEdit: canEditComment(row, viewer),
+      edited: isEditedComment(row.createdAt, row.updatedAt),
     };
   }
 }

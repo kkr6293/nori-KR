@@ -38,6 +38,16 @@ export class CommentsResolver {
     return this.comments.create(contentId, body, viewer);
   }
 
+  @Mutation(() => Comment)
+  async updateComment(
+    @Args('id', { type: () => Int }) id: number,
+    @Args('body', { type: () => String }) body: string,
+    @Context() ctx: GqlContext,
+  ): Promise<Comment> {
+    const viewer = await this.auth.requireViewer(ctx.req);
+    return this.comments.update(id, body, viewer);
+  }
+
   @Mutation(() => Boolean)
   async deleteComment(
     @Args('id', { type: () => Int }) id: number,

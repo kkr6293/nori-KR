@@ -4,7 +4,13 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import type { CommentsQuery } from '@/gql/graphql';
 import { useReturnTo } from '@/features/auth/LoginLink';
-import { loadMoreComments, removeComment, submitComment } from './actions';
+import {
+  editComment,
+  loadMoreComments,
+  removeComment,
+  submitComment,
+} from './actions';
+import { CommentAvatar } from './CommentAvatar';
 import * as styles from './CommentSection.css';
 import {
   button as moreButton,
@@ -46,6 +52,9 @@ export function CommentList({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  // 수정 중인 댓글(한 번에 하나)과 그 입력값
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editDraft, setEditDraft] = useState('');
   const router = useRouter();
   const returnTo = useReturnTo();
   // 로그인하지 않았으면 입력칸을 누르는 순간 로그인 화면으로 보낸다(로그인 뒤 이 화면으로 돌아온다).
@@ -62,6 +71,30 @@ export function CommentList({
       setItems((prev) => [result.data, ...prev]);
       setTotal((n) => n + 1);
       setDraft('');
+    });
+  };
+
+  const startEdit = (comment: CommentData) => {
+    setError(null);
+    setEditingId(comment.id);
+    setEditDraft(comment.body);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setError(null);
+  };
+
+  const saveEdit = (comment: CommentData) => {
+    if (!editDraft.trim()) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await editComment(comment.id, editDraft);
+      if (!result.ok) return setError(result.error);
+      setItems((prev) =>
+        prev.map((c) => (c.id === comment.id ? result.data : c)),
+      );
+      setEditingId(null);
     });
   };
 
@@ -99,45 +132,110 @@ export function CommentList({
           {items.map((comment) => (
             <li key={comment.id} className={styles.item}>
               <div className={styles.head}>
-                <span className={styles.author}>
-                  {comment.author.displayName}
-                </span>
-                {comment.canDelete && (
-                  <details className={styles.menu}>
-                    <summary
-                      className={styles.menuButton}
-                      aria-label="Comment options"
-                    >
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        aria-hidden
+                <div className={styles.authorRow}>
+                  <CommentAvatar
+                    name={comment.author.displayName}
+                    pictureUrl={comment.author.pictureUrl ?? null}
+                  />
+                  <span className={styles.author}>
+                    {comment.author.displayName}
+                  </span>
+                </div>
+                {(comment.canEdit || comment.canDelete) &&
+                  editingId !== comment.id && (
+                    <details className={styles.menu}>
+                      <summary
+                        className={styles.menuButton}
+                        aria-label="Comment options"
                       >
-                        <circle cx="5" cy="12" r="1.8" fill="currentColor" />
-                        <circle cx="12" cy="12" r="1.8" fill="currentColor" />
-                        <circle cx="19" cy="12" r="1.8" fill="currentColor" />
-                      </svg>
-                    </summary>
-                    <div className={styles.menuPanel}>
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          aria-hidden
+                        >
+                          <circle cx="5" cy="12" r="1.8" fill="currentColor" />
+                          <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+                          <circle cx="19" cy="12" r="1.8" fill="currentColor" />
+                        </svg>
+                      </summary>
+                      <div className={styles.menuPanel}>
+                        {comment.canEdit && (
+                          <button
+                            type="button"
+                            className={styles.editButton}
+                            onClick={() => startEdit(comment)}
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {comment.canDelete && (
+                          <button
+                            type="button"
+                            className={styles.deleteButton}
+                            onClick={() => remove(comment.id)}
+                            disabled={pending && deletingId === comment.id}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </details>
+                  )}
+              </div>
+              {editingId === comment.id ? (
+                <div className={styles.editBox}>
+                  <textarea
+                    className={styles.editTextarea}
+                    value={editDraft}
+                    onChange={(e) => setEditDraft(e.target.value)}
+                    maxLength={MAX_LENGTH}
+                    aria-label="Edit your comment"
+                    disabled={pending}
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- 수정을 시작한 직후 바로 입력할 수 있게 한다.
+                    autoFocus
+                  />
+                  <div className={styles.editActions}>
+                    <span className={styles.hint}>
+                      {editDraft.length}/{MAX_LENGTH}
+                    </span>
+                    <div className={styles.editButtons}>
                       <button
                         type="button"
-                        className={styles.deleteButton}
-                        onClick={() => remove(comment.id)}
-                        disabled={pending && deletingId === comment.id}
+                        className={styles.cancel}
+                        onClick={cancelEdit}
+                        disabled={pending}
                       >
-                        Delete
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.submit}
+                        onClick={() => saveEdit(comment)}
+                        disabled={
+                          pending ||
+                          !editDraft.trim() ||
+                          editDraft.trim() === comment.body
+                        }
+                      >
+                        Save
                       </button>
                     </div>
-                  </details>
+                  </div>
+                </div>
+              ) : (
+                <p className={styles.body}>{comment.body}</p>
+              )}
+              <p className={styles.foot}>
+                <time dateTime={comment.createdAt}>
+                  {dateFormatter
+                    .format(new Date(comment.createdAt))
+                    .replaceAll('-', '.')}
+                </time>
+                {comment.edited && (
+                  <span className={styles.edited}>(edited)</span>
                 )}
-              </div>
-              <p className={styles.body}>{comment.body}</p>
-              <time className={styles.foot} dateTime={comment.createdAt}>
-                {dateFormatter
-                  .format(new Date(comment.createdAt))
-                  .replaceAll('-', '.')}
-              </time>
+              </p>
             </li>
           ))}
         </ul>
