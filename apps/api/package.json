@@ -37,6 +37,7 @@
     "prisma:init": "dotenv -e ./env/.env.development -- prisma db init",
     "sync:tourapi": "pnpm build && node --env-file=./env/.env.development dist/scripts/sync-tourapi.js",
     "db:seed": "pnpm build && node --env-file=./env/.env.development dist/scripts/seed.js",
+    "db:seed:comments": "pnpm build && node --env-file=./env/.env.development dist/scripts/seed-comments.js",
     "prisma:init:test": "dotenv -e ./env/.env.test -- prisma db init",
     "test": "vitest run",
     "test:watch": "vitest",
