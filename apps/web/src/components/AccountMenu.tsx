@@ -1,20 +1,18 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { deleteMyAccount, logout } from '@/features/auth/actions';
+import { logout } from '@/features/auth/actions';
 import { LoginLink } from '@/features/auth/LoginLink';
-import { buttonPrimary, buttonSecondary } from './ui.css';
+import { buttonSecondary } from './ui.css';
 import { UserIcon } from './icons';
 import * as header from './Header.css';
 import * as styles from './AccountMenu.css';
 
 export type AccountMe = { displayName: string; pictureUrl: string | null };
 
-// 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃·탈퇴 메뉴(AUTH-03).
+// 헤더 오른쪽 계정 메뉴. 비로그인이면 로그인 화면으로 가는 아이콘, 로그인했으면 로그아웃 메뉴(AUTH-03, 탈퇴 버튼은 2026-12-18에 화면에서 뺌).
 export function AccountMenu({ me }: { me: AccountMe | null }) {
   const [open, setOpen] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -37,20 +35,11 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
 
   const close = () => {
     setOpen(false);
-    setConfirming(false);
-    setError(null);
   };
 
   const onLogout = () =>
     startTransition(async () => {
       await logout();
-      close();
-    });
-
-  const onDelete = () =>
-    startTransition(async () => {
-      const result = await deleteMyAccount();
-      if (!result.ok) return setError(result.error);
       close();
     });
 
@@ -94,59 +83,16 @@ export function AccountMenu({ me }: { me: AccountMe | null }) {
               <div className={styles.profile}>
                 <span className={styles.name}>{me.displayName}</span>
               </div>
-              {confirming ? (
-                <>
-                  <p className={styles.notice}>
-                    This permanently deletes your account, your personal
-                    information and all of your comments. This cannot be undone.
-                  </p>
-                  {error && (
-                    <p className={styles.error} role="alert">
-                      {error}
-                    </p>
-                  )}
-                  <div className={styles.confirmRow}>
-                    <button
-                      type="button"
-                      className={`${buttonSecondary} ${styles.grow}`}
-                      onClick={() => {
-                        setConfirming(false);
-                        setError(null);
-                      }}
-                      disabled={pending}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      className={`${buttonPrimary} ${styles.grow}`}
-                      onClick={onDelete}
-                      disabled={pending}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className={buttonSecondary}
-                    onClick={onLogout}
-                    disabled={pending}
-                  >
-                    Log out
-                  </button>
-                  <button
-                    type="button"
-                    className={`${buttonSecondary} ${styles.danger}`}
-                    onClick={() => setConfirming(true)}
-                    disabled={pending}
-                  >
-                    Delete account
-                  </button>
-                </div>
-              )}
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={buttonSecondary}
+                  onClick={onLogout}
+                  disabled={pending}
+                >
+                  Log out
+                </button>
+              </div>
             </>
           ) : null}
         </section>

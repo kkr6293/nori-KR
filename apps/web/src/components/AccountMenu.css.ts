@@ -59,27 +59,8 @@ export const name = style({
   whiteSpace: 'nowrap',
 });
 
-export const notice = style({
-  margin: 0,
-  fontSize: 14,
-  lineHeight: 1.5,
-  color: vars.color.textMuted,
-});
-
-export const error = style({
-  margin: 0,
-  fontSize: 14,
-  color: vars.color.danger,
-});
-
 export const actions = style({
   display: 'flex',
   flexDirection: 'column',
   gap: vars.space.sm,
 });
-
-export const danger = style({ color: vars.color.danger });
-
-export const confirmRow = style({ display: 'flex', gap: vars.space.sm });
-
-export const grow = style({ flex: 1 });
