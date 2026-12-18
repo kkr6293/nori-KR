@@ -49,35 +49,17 @@ export const REGION_OPTIONS: { key: string; ko: string }[] = [
 export const pickRegionShort = (en: string | null, ko: string | null) =>
   (ko && REGION_SHORT[ko.trim()]) || pickText(en, ko);
 
-const formatter = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-const shortFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
-
-// 'YYYY-MM-DD' 달력 날짜를 시간대 영향 없이 표시한다.
-const formatDay = (day: string) =>
-  formatter.format(new Date(`${day}T00:00:00Z`));
+// 상세용 날짜: 연도 네 자리를 점으로 나눠 "2026.10.10", 기간이면 "2026.10.10 ~ 2026.11.11".
+// 'YYYY-MM-DD' 달력 날짜를 그대로 바꾸므로 시간대 영향이 없다.
+const dotted = (day: string) => day.replaceAll('-', '.');
 
 export function formatDateRange(
   start: string | null,
   end: string | null,
 ): string | null {
   if (!start) return null;
-  if (!end || end === start) return formatDay(start);
-  // 같은 해이면 시작일의 연도는 생략한다. (Dec 9 – Dec 24, 2026)
-  const startText =
-    start.slice(0, 4) === end.slice(0, 4)
-      ? shortFormatter.format(new Date(`${start}T00:00:00Z`))
-      : formatDay(start);
-  return `${startText} – ${formatDay(end)}`;
+  if (!end || end === start) return dotted(start);
+  return `${dotted(start)} ~ ${dotted(end)}`;
 }
 
 // 카드용 짧은 날짜: 연도 두 자리를 포함해 "26.03.31", 기간이면 "26.03.31 – 26.04.05".

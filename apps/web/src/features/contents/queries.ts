@@ -52,6 +52,10 @@ export const ContentDocument = graphql(`
       overviewEn
       addressKo
       addressEn
+      homepage
+      useTimeKo
+      useFeeKo
+      restDateKo
       regionKo
       regionEn
       imageUrl
@@ -67,7 +71,17 @@ export const ContentDocument = graphql(`
 // 상세 화면의 이미지 목록(대표 이미지가 맨 앞)
 export const ContentImagesDocument = graphql(`
   query ContentImages($id: Int!) {
-    contentImages(id: $id)
+    contentImages(id: $id) {
+      url
+      kogl
+    }
+  }
+`);
+
+// 사라진(비공개) 콘텐츠인지: 상세에서 404와 "더 이상 제공되지 않음" 안내를 가른다.
+export const ContentRemovedDocument = graphql(`
+  query ContentRemoved($id: Int!, $category: ContentCategory!) {
+    contentRemoved(id: $id, category: $category)
   }
 `);
 

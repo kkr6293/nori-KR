@@ -3,6 +3,7 @@ import type { ContentCategory, EventStatus } from '@/gql/graphql';
 import {
   ContentDocument,
   ContentImagesDocument,
+  ContentRemovedDocument,
   ContentsDocument,
   RegionCountsDocument,
 } from './queries';
@@ -49,12 +50,30 @@ export async function fetchContent(id: number) {
 }
 
 // 상세 이미지 목록. 실패해도 화면은 대표 이미지만으로 그려지도록 빈 목록을 돌려준다.
-export async function fetchContentImages(id: number): Promise<string[]> {
+export async function fetchContentImages(
+  id: number,
+): Promise<{ url: string; kogl: number | null }[]> {
   try {
     const data = await graphqlClient.request(ContentImagesDocument, { id });
     return data.contentImages;
   } catch {
     return [];
+  }
+}
+
+// 조회 실패는 "아님"으로 본다(일반 404로 떨어진다).
+export async function fetchContentRemoved(
+  id: number,
+  category: ContentCategory,
+): Promise<boolean> {
+  try {
+    const data = await graphqlClient.request(ContentRemovedDocument, {
+      id,
+      category,
+    });
+    return data.contentRemoved;
+  } catch {
+    return false;
   }
 }
 

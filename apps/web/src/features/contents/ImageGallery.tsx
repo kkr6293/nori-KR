@@ -1,11 +1,88 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import * as styles from './ImageGallery.css';
 
-type Props = { images: string[]; title: string };
+export type GalleryImage = { url: string; kogl: number | null };
+
+type Props = { images: GalleryImage[]; title: string };
+
+// 공공누리(KOGL) 유형별 이용 조건. 제3유형은 변경할 수 없으므로 이미지를 자르지 않고 전체를 보여 준다.
+const KOGL_TERMS: Record<number, string> = {
+  1: 'attribution',
+  2: 'attribution, non-commercial',
+  3: 'attribution, no modification',
+  4: 'attribution, non-commercial, no modification',
+};
+
+// 이미지 아래 출처 표시: 한국관광공사 제공, 공공누리 유형을 알면 함께 적는다.
+function Credit({
+  kogl,
+  dark = false,
+}: {
+  kogl: number | null;
+  dark?: boolean;
+}) {
+  return (
+    <p className={dark ? styles.creditDark : styles.credit}>
+      Photo: Korea Tourism Organization
+      {kogl !== null && KOGL_TERMS[kogl] && (
+        <>
+          {' · '}
+          <span
+            title={`Korea Open Government License Type ${kogl}: ${KOGL_TERMS[kogl]}`}
+          >
+            KOGL Type {kogl}
+          </span>
+        </>
+      )}
+    </p>
+  );
+}
+
+const SWIPE_MIN = 40; // 이 정도(px) 이상 옆으로 밀면 넘긴다.
+
+// 손가락(또는 마우스)으로 옆으로 밀어 넘기기. 세로 스크롤은 그대로 둔다(CSS touch-action: pan-y).
+// 밀고 난 뒤 이어서 들어오는 클릭은 "크게 보기"로 처리되지 않게 막는다.
+function useSwipe(go: (step: number) => void) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+
+  return {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      start.current = { x: e.clientX, y: e.clientY };
+      swiped.current = false;
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      const s = start.current;
+      start.current = null;
+      if (!s) return;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swiped.current = true;
+        go(dx < 0 ? 1 : -1);
+      }
+    },
+    onPointerCancel: () => {
+      start.current = null;
+    },
+    // 밀기 직후의 클릭이면 true(한 번만 막는다).
+    wasSwipe: () => {
+      const v = swiped.current;
+      swiped.current = false;
+      return v;
+    },
+  };
+}
 
 // 밝은 회색 칸 안에 이미지 전체를 작게 보여 주고, 아래 작은 이미지로 바꿔 볼 수 있다.
 // 큰 이미지를 누르면 검은 배경 전체 화면으로 크게 본다(닫기 버튼·바깥 클릭·Esc, 좌우 화살표 키).
@@ -35,6 +112,8 @@ export function ImageGallery({ images, title }: Props) {
     };
   }, [zoomed, go]);
 
+  const swipe = useSwipe(go);
+
   if (count === 0) {
     return (
       <div className={styles.stage}>
@@ -45,7 +124,7 @@ export function ImageGallery({ images, title }: Props) {
 
   const thumbs = (variant: 'light' | 'dark') => (
     <ul className={styles.thumbs}>
-      {images.map((src, i) => (
+      {images.map(({ url: src }, i) => (
         <li key={`${i}-${src}`}>
           <button
             type="button"
@@ -69,22 +148,50 @@ export function ImageGallery({ images, title }: Props) {
         <button
           type="button"
           className={styles.stageButton}
-          onClick={() => setZoomed(true)}
+          onPointerDown={swipe.onPointerDown}
+          onPointerUp={swipe.onPointerUp}
+          onPointerCancel={swipe.onPointerCancel}
+          onClick={() => {
+            if (!swipe.wasSwipe()) setZoomed(true);
+          }}
           aria-label="View larger image"
         >
           {/* oxlint-disable-next-line nextjs/no-img-element */}
           <img
-            src={images[index]}
+            src={images[index]!.url}
             alt={`${title} (${index + 1} of ${count})`}
             className={styles.image}
           />
         </button>
+        {/* PC에서만 보이는 이미지 위 좌우 화살표(모바일은 옆으로 밀어서 넘긴다). */}
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              className={`${styles.sideArrow} ${styles.sideArrowLeft}`}
+              onClick={() => go(-1)}
+              aria-label="Previous image"
+            >
+              <ChevronLeftIcon />
+            </button>
+            <button
+              type="button"
+              className={`${styles.sideArrow} ${styles.sideArrowRight}`}
+              onClick={() => go(1)}
+              aria-label="Next image"
+            >
+              <ChevronRightIcon />
+            </button>
+          </>
+        )}
         {count > 1 && (
           <span className={styles.counter} aria-hidden>
             <span className={styles.counterCurrent}>{index + 1}</span> / {count}
           </span>
         )}
       </div>
+
+      <Credit kogl={images[index]!.kogl} />
 
       {count > 1 && (
         <div className={styles.strip}>
@@ -138,7 +245,12 @@ export function ImageGallery({ images, title }: Props) {
               </svg>
             </button>
             <div className={styles.lightboxBody}>
-              <div className={styles.lightboxRow}>
+              <div
+                className={styles.lightboxRow}
+                onPointerDown={swipe.onPointerDown}
+                onPointerUp={swipe.onPointerUp}
+                onPointerCancel={swipe.onPointerCancel}
+              >
                 {count > 1 && (
                   <button
                     type="button"
@@ -151,9 +263,10 @@ export function ImageGallery({ images, title }: Props) {
                 )}
                 {/* oxlint-disable-next-line nextjs/no-img-element */}
                 <img
-                  src={images[index]}
+                  src={images[index]!.url}
                   alt={`${title} (${index + 1} of ${count})`}
                   className={styles.bigImage}
+                  draggable={false}
                 />
                 {count > 1 && (
                   <button
@@ -166,6 +279,7 @@ export function ImageGallery({ images, title }: Props) {
                   </button>
                 )}
               </div>
+              <Credit kogl={images[index]!.kogl} dark />
               {count > 1 && thumbs('dark')}
             </div>
           </dialog>,

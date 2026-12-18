@@ -13,6 +13,8 @@ globalStyle('body', {
   fontSize: 16,
   lineHeight: 1.5,
   WebkitFontSmoothing: 'antialiased',
+  // 화면 폭만큼 긴 선(100vw)이 스크롤바 폭 때문에 가로 스크롤을 만들지 않게 한다.
+  overflowX: 'clip',
 });
 
 globalStyle('a', { color: 'inherit', textDecoration: 'none' });

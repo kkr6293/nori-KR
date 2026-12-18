@@ -23,15 +23,51 @@ export const stageButton = style({
   border: 0,
   background: 'transparent',
   cursor: 'zoom-in',
+  // 세로 스크롤은 브라우저가, 옆으로 미는 동작은 우리가 처리한다.
+  touchAction: 'pan-y',
+  userSelect: 'none',
 });
 
 // 상하좌우 가운데에 놓고, 칸보다 크면 비율을 지킨 채 줄여서 전체가 보이게 한다.
 export const image = style({
   display: 'block',
+  pointerEvents: 'none', // 이미지 끌기(고스트)가 밀기를 방해하지 않게
+  userSelect: 'none',
   width: '100%',
   height: '100%',
   objectFit: 'contain',
   objectPosition: 'center',
+});
+
+// 이미지 박스 안 좌우 가운데의 얇은 화살표. 모바일(768px 미만)에서는 숨긴다.
+export const sideArrow = style({
+  display: 'none',
+  position: 'absolute',
+  top: '50%',
+  transform: 'translateY(-50%)',
+  zIndex: 1,
+  width: 44,
+  height: 64,
+  padding: 0,
+  border: 0,
+  background: 'transparent',
+  color: vars.color.text,
+  cursor: 'pointer',
+  placeItems: 'center',
+  '@media': { '(min-width: 768px)': { display: 'grid' } },
+  selectors: {
+    '&:hover': { color: '#000000' },
+    '&:focus-visible': { outline: `2px solid ${vars.color.text}` },
+  },
+});
+
+export const sideArrowLeft = style({ left: 4 });
+export const sideArrowRight = style({ right: 4 });
+
+globalStyle(`${sideArrow} svg`, {
+  width: 24,
+  height: 24,
+  strokeWidth: 1.6,
 });
 
 export const empty = style({ color: vars.color.textMuted });
@@ -50,6 +86,20 @@ export const counter = style({
 });
 
 export const counterCurrent = style({ color: '#ffffff', fontWeight: 700 });
+
+// 이미지 아래 출처·공공누리 유형 표시
+export const credit = style({
+  margin: `${vars.space.sm} 0 0`,
+  fontSize: 12,
+  color: vars.color.textMuted,
+});
+
+export const creditDark = style({
+  margin: `${vars.space.sm} 0`,
+  fontSize: 12,
+  textAlign: 'center',
+  color: 'rgba(255, 255, 255, 0.75)',
+});
 
 export const strip = style({
   display: 'flex',
@@ -157,6 +207,7 @@ export const lightboxBody = style({
 });
 
 export const lightboxRow = style({
+  touchAction: 'pan-y',
   width: '100%',
   display: 'flex',
   alignItems: 'center',
@@ -167,6 +218,7 @@ export const lightboxRow = style({
 
 export const bigImage = style({
   pointerEvents: 'auto',
+  userSelect: 'none',
   minWidth: 0,
   maxWidth: 'calc(100% - 96px)',
   maxHeight: 'calc(100svh - 220px)',
