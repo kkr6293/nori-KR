@@ -6,14 +6,37 @@ import { vars } from '@/styles/tokens.css';
 const CHECK =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")";
 
-export const bar = style({
+// 칩 줄(가로 스크롤)과 그 오른쪽에 고정된 초기화 버튼
+export const barRow = style({
   display: 'flex',
+  alignItems: 'center',
   gap: vars.space.sm,
   margin: `0 0 ${vars.space.md}`,
+  '@media': { '(min-width: 900px)': { display: 'none' } },
+});
+
+export const bar = style({
+  flex: 1,
+  minWidth: 0,
+  display: 'flex',
+  gap: vars.space.sm,
   overflowX: 'auto',
   scrollbarWidth: 'none',
   selectors: { '&::-webkit-scrollbar': { display: 'none' } },
-  '@media': { '(min-width: 900px)': { display: 'none' } },
+});
+
+export const reset = style({
+  flexShrink: 0,
+  width: vars.size.chip,
+  height: vars.size.chip,
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: '50%',
+  color: vars.color.textMuted,
+  selectors: {
+    '&:active': { background: vars.color.surfaceMuted },
+    '&[aria-disabled="true"]': { opacity: 0.35, pointerEvents: 'none' },
+  },
 });
 
 export const chip = style({
@@ -142,36 +165,83 @@ export const count = style({
   color: vars.color.textMuted,
 });
 
-export const dates = style({
+// 기간 선택창: 달력이 넓게 보이도록 더 높게
+export const sheetTall = style({ height: '90svh', maxHeight: '90svh' });
+
+// 빠른 기간 칩 줄(가로 스크롤)
+export const quickRow = style({
   display: 'flex',
-  flexDirection: 'column',
-  gap: vars.space.md,
+  gap: vars.space.sm,
+  overflowX: 'auto',
+  scrollbarWidth: 'none',
+  flexShrink: 0,
 });
 
-export const dateField = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.space.xs,
-  fontSize: 13,
-  color: vars.color.textMuted,
-});
-
-export const dateInput = style({
-  minHeight: vars.size.control,
-  padding: `0 ${vars.space.md}`,
+export const quickChip = style({
+  flexShrink: 0,
+  minHeight: 34,
+  padding: '0 14px',
   border: `1px solid ${vars.color.border}`,
-  borderRadius: vars.radius.sm,
+  borderRadius: vars.radius.pill,
   background: vars.color.surface,
   color: vars.color.text,
   font: 'inherit',
-  fontSize: 15,
+  fontSize: 13,
+  fontWeight: 500,
+  whiteSpace: 'nowrap',
+  cursor: 'pointer',
 });
+
+export const quickChipActive = style({
+  borderColor: '#000000',
+  background: '#000000',
+  color: '#ffffff',
+});
+
+export const range = style({
+  margin: `-${vars.space.xs} 0 0`,
+  fontSize: 14,
+  color: vars.color.textMuted,
+});
+
+// 맨 아래 "초기화 / 완료" 줄
+export const footer = style({
+  display: 'flex',
+  gap: vars.space.sm,
+  paddingTop: vars.space.sm,
+  borderTop: `1px solid ${vars.color.divider}`,
+});
+
+const footerButton = style({
+  minHeight: 52,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: vars.space.sm,
+  border: 0,
+  borderRadius: vars.radius.sm,
+  font: 'inherit',
+  fontSize: 16,
+  fontWeight: 700,
+  cursor: 'pointer',
+  selectors: { '&:disabled': { opacity: 0.45, cursor: 'default' } },
+});
+
+export const footerReset = style([
+  footerButton,
+  { flex: 1, background: vars.color.surfaceMuted, color: vars.color.text },
+]);
+
+export const footerApply = style([
+  footerButton,
+  { flex: 2, background: '#000000', color: '#ffffff' },
+]);
 
 export const apply = style({
   minHeight: vars.size.control,
   border: 0,
   borderRadius: vars.radius.pill,
-  background: vars.color.text,
+  background: '#000000',
   color: '#ffffff',
   font: 'inherit',
   fontSize: 15,

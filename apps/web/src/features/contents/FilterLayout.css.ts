@@ -54,6 +54,28 @@ export const panel = style({
   },
 });
 
+// 패널 맨 위 오른쪽에 놓는 필터 초기화 버튼(얇은 화살표 아이콘)
+export const panelHead = style({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  marginBottom: -4,
+});
+
+export const resetButton = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 28,
+  height: 28,
+  borderRadius: '50%',
+  color: vars.color.textMuted,
+  selectors: {
+    '&:hover': { background: vars.color.surfaceSubtle, color: vars.color.text },
+    // 초기화할 조건이 없을 때는 흐리게 보여 주고 누를 수 없다.
+    '&[aria-disabled="true"]': { opacity: 0.35, pointerEvents: 'none' },
+  },
+});
+
 // 접이식 섹션(제목을 누르면 선택지가 펼쳐진다)
 export const section = style({
   background: vars.color.surfaceSubtle,
@@ -130,6 +152,34 @@ export const dateForm = style({
   flexDirection: 'column',
   gap: vars.space.md,
   paddingBottom: vars.space.md,
+});
+
+// 빠른 기간 칩(Today, This weekend …)
+export const quickRow = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: vars.space.sm,
+  paddingBottom: vars.space.md,
+});
+
+export const quickChip = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: 32,
+  padding: '0 14px',
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: vars.radius.pill,
+  background: vars.color.surface,
+  fontSize: 13,
+  fontWeight: 500,
+  whiteSpace: 'nowrap',
+  selectors: { '&:hover': { borderColor: vars.color.text } },
+});
+
+export const quickChipActive = style({
+  borderColor: '#000000',
+  background: '#000000',
+  color: '#ffffff',
 });
 
 export const dateField = style({

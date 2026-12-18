@@ -1,8 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ResetIcon } from '@/components/icons';
 import * as styles from './MobileFilters.css';
+import { dotted, PeriodCalendar } from './PeriodCalendar';
+import { kstToday, quickPeriods } from './quick-periods';
 
 type Option = { value: string; label: string; count?: number };
 type Kind = 'status' | 'region' | 'period';
@@ -26,6 +30,37 @@ const TITLES: Record<Kind, string> = {
   region: 'Region',
   period: 'Period',
 };
+
+// 기간 선택창 위의 빠른 기간 칩. 누르면 달력에 그 기간이 선택된다.
+function QuickChips({
+  from,
+  to,
+  onPick,
+}: {
+  from: string;
+  to: string;
+  onPick: (from: string, to: string) => void;
+}) {
+  const [today] = useState(() => kstToday());
+  return (
+    <div className={styles.quickRow}>
+      {quickPeriods(today).map((p) => {
+        const active = from === p.from && to === p.to;
+        return (
+          <button
+            key={p.key}
+            type="button"
+            className={`${styles.quickChip} ${active ? styles.quickChipActive : ''}`}
+            aria-pressed={active}
+            onClick={() => onPick(p.from, p.to)}
+          >
+            {p.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 // 모바일 필터: 목록 위에 둥근 칩을 가로로 늘어놓고, 누르면 아래에서 선택창이 올라온다.
 // 선택창에서 고른 뒤 "Apply"를 누르면 주소(?status=&region=&from=&to=)로 이동한다.
@@ -93,21 +128,42 @@ export function MobileFilters(props: Props) {
     chips.push({ kind: 'period', active: props.from || props.to ? 1 : 0 });
   }
 
+  // 초기화할 조건이 하나라도 있는지(검색어, 상태, 지역, 기간)
+  const hasActiveFilters = Boolean(
+    props.q ||
+    props.status ||
+    props.regions.length > 0 ||
+    props.from ||
+    props.to,
+  );
+
   return (
     <>
-      <div className={styles.bar}>
-        {chips.map(({ kind, active }) => (
-          <button
-            key={kind}
-            type="button"
-            className={`${styles.chip} ${active ? styles.chipActive : ''}`}
-            onClick={() => openSheet(kind)}
-          >
-            {TITLES[kind]}
-            {active > 0 && ` (${active})`}
-            <span className={styles.chevron} aria-hidden />
-          </button>
-        ))}
+      <div className={styles.barRow}>
+        <div className={styles.bar}>
+          {chips.map(({ kind, active }) => (
+            <button
+              key={kind}
+              type="button"
+              className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+              onClick={() => openSheet(kind)}
+            >
+              {TITLES[kind]}
+              {active > 0 && ` (${active})`}
+              <span className={styles.chevron} aria-hidden />
+            </button>
+          ))}
+        </div>
+        {/* 검색어·상태·지역·기간을 모두 비운 처음 목록으로 돌아간다. */}
+        <Link
+          href={props.basePath}
+          className={styles.reset}
+          aria-label="Reset filters"
+          aria-disabled={!hasActiveFilters}
+          tabIndex={hasActiveFilters ? undefined : -1}
+        >
+          <ResetIcon />
+        </Link>
       </div>
 
       {open && (
@@ -115,11 +171,15 @@ export function MobileFilters(props: Props) {
           <div className={styles.overlay} onClick={close} aria-hidden />
           <dialog
             open
-            className={styles.sheet}
+            className={`${styles.sheet} ${open === 'period' ? styles.sheetTall : ''}`}
             aria-label={`Filter by ${TITLES[open]}`}
           >
             <div className={styles.sheetHead}>
-              <h2 className={styles.sheetTitle}>Filter by {TITLES[open]}</h2>
+              <h2 className={styles.sheetTitle}>
+                {open === 'period'
+                  ? 'Select dates'
+                  : `Filter by ${TITLES[open]}`}
+              </h2>
               <button
                 type="button"
                 className={styles.close}
@@ -167,36 +227,62 @@ export function MobileFilters(props: Props) {
             )}
 
             {open === 'period' && (
-              <div className={styles.dates}>
-                <label className={styles.dateField}>
-                  From
-                  <input
-                    type="date"
-                    value={from}
-                    onChange={(e) => setFrom(e.target.value)}
-                    className={styles.dateInput}
-                  />
-                </label>
-                <label className={styles.dateField}>
-                  To
-                  <input
-                    type="date"
-                    value={to}
-                    onChange={(e) => setTo(e.target.value)}
-                    className={styles.dateInput}
-                  />
-                </label>
-              </div>
+              <>
+                <p className={styles.range}>
+                  {from
+                    ? `${dotted(from)} ~ ${to ? dotted(to) : 'Select end date'}`
+                    : 'Select start and end dates'}
+                </p>
+                <QuickChips
+                  from={from}
+                  to={to}
+                  onPick={(f, t) => {
+                    setFrom(f);
+                    setTo(t);
+                  }}
+                />
+                <PeriodCalendar
+                  from={from}
+                  to={to}
+                  onChange={(f, t) => {
+                    setFrom(f);
+                    setTo(t);
+                  }}
+                />
+                <div className={styles.footer}>
+                  <button
+                    type="button"
+                    className={styles.footerReset}
+                    disabled={!from && !to}
+                    onClick={() => {
+                      setFrom('');
+                      setTo('');
+                    }}
+                  >
+                    <ResetIcon /> Reset
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.footerApply}
+                    disabled={!changed}
+                    onClick={apply}
+                  >
+                    Apply
+                  </button>
+                </div>
+              </>
             )}
 
-            <button
-              type="button"
-              className={styles.apply}
-              disabled={!changed}
-              onClick={apply}
-            >
-              Apply
-            </button>
+            {open !== 'period' && (
+              <button
+                type="button"
+                className={styles.apply}
+                disabled={!changed}
+                onClick={apply}
+              >
+                Apply
+              </button>
+            )}
           </dialog>
         </>
       )}

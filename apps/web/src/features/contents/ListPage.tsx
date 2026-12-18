@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import type { ContentCategory, EventStatus } from '@/gql/graphql';
-import { SearchIcon } from '@/components/icons';
+import { ResetIcon, SearchIcon } from '@/components/icons';
 import { fetchContents, fetchRegionCounts } from './api';
 import { ListHero } from './ListHero';
 import { ContentList } from './ContentList';
@@ -10,6 +10,7 @@ import { ExpandableOptions } from './ExpandableOptions';
 import { FilterLayout } from './FilterLayout';
 import * as filterStyles from './FilterLayout.css';
 import { REGION_OPTIONS } from './format';
+import { kstToday, quickPeriods } from './quick-periods';
 import * as styles from './ListPage.css';
 
 export type SearchParams = Promise<
@@ -94,24 +95,19 @@ async function ListContent({ category, basePath, searchParams }: Props) {
     to: isEvent ? toDate(first(raw.to)) : undefined,
   };
   const { q, status, regions, from, to } = filters;
+  // 초기화할 조건이 하나라도 있는지(검색어, 상태, 지역, 기간)
+  const hasActiveFilters = Boolean(
+    q || status || regions.length > 0 || from || to,
+  );
   const regionKos = REGION_OPTIONS.filter((r) => regions.includes(r.key)).map(
     (r) => r.ko,
   );
 
-  let page;
-  let regionCounts = new Map<string, number>();
-  try {
-    [page, regionCounts] = await Promise.all([
-      fetchContents({ category, q, status, regions: regionKos, from, to }),
-      fetchRegionCounts({ category, q, status, from, to }),
-    ]);
-  } catch {
-    return (
-      <p className={styles.errorBox} role="alert">
-        Could not load the list. Please try again in a moment.
-      </p>
-    );
-  }
+  // 조회에 실패하면 예외를 그대로 던져 오류 화면(app/error.tsx, 다시 시도 버튼)이 뜨게 한다.
+  const [page, regionCounts] = await Promise.all([
+    fetchContents({ category, q, status, regions: regionKos, from, to }),
+    fetchRegionCounts({ category, q, status, from, to }),
+  ]);
 
   // 지역은 여러 개를 고를 수 있어 누르면 켜고 끈다.
   const toggleRegion = (key: string) =>
@@ -198,6 +194,19 @@ async function ListContent({ category, basePath, searchParams }: Props) {
         }
         filters={
           <>
+            <div className={filterStyles.panelHead}>
+              {/* 검색어·상태·지역·기간을 모두 비운 처음 목록으로 돌아간다. */}
+              <Link
+                href={basePath}
+                className={filterStyles.resetButton}
+                aria-label="Reset filters"
+                title="Reset filters"
+                aria-disabled={!hasActiveFilters}
+                tabIndex={hasActiveFilters ? undefined : -1}
+              >
+                <ResetIcon />
+              </Link>
+            </div>
             {isEvent && (
               // 제목을 누르면 접고 펼 수 있다. 상태는 가장 자주 쓰므로 처음부터 펼쳐 둔다.
               <details className={filterStyles.section} open>
@@ -236,6 +245,26 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                 open={from !== undefined || to !== undefined}
               >
                 <summary className={filterStyles.sectionTitle}>Period</summary>
+                {/* 빠른 기간: 누르면 그 기간으로 바로 이동한다(다른 조건은 유지). */}
+                <div className={filterStyles.quickRow}>
+                  {quickPeriods(kstToday()).map((p) => {
+                    const active = from === p.from && to === p.to;
+                    return (
+                      <Link
+                        key={p.key}
+                        href={hrefWith(basePath, {
+                          ...filters,
+                          from: p.from,
+                          to: p.to,
+                        })}
+                        className={`${filterStyles.quickChip} ${active ? filterStyles.quickChipActive : ''}`}
+                        aria-current={active ? 'true' : undefined}
+                      >
+                        {p.label}
+                      </Link>
+                    );
+                  })}
+                </div>
                 {/* 기간과 하루라도 겹치는 행사를 보여 준다. 주소로 이동하는 일반 폼이다. */}
                 <form
                   action={basePath}
