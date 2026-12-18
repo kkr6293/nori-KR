@@ -35,6 +35,7 @@ export type SyncSummary = {
 
 type ExistingRow = {
   id: number;
+  sourceType: number;
   sourceId: string;
   sourceModifiedAt: Date | null;
   isPublic: boolean;
@@ -148,9 +149,10 @@ async function syncList(args: {
     else summary.skipped += 1;
   }
 
+  // 고유 키가 (category, sourceId)이므로 유형(12/14)과 무관하게 카테고리 전체에서 찾는다.
+  // 원본에서 유형이 12 <-> 14로 옮겨진 항목을 새 항목으로 착각해 중복 오류가 나지 않게 한다.
   const rows = (await db.orm.public.Content.where({
     category,
-    sourceType,
   }).all()) as ExistingRow[];
   const existing = new Map(rows.map((r) => [r.sourceId, r]));
 
@@ -161,6 +163,7 @@ async function syncList(args: {
       summary.created += 1;
     } else if (
       !current.isPublic ||
+      current.sourceType !== input.sourceType ||
       !sameTime(current.sourceModifiedAt, input.sourceModifiedAt)
     ) {
       // 원본이 바뀌었으면 설명도 다시 가져오도록 표시를 지운다. 이미 받은 설명(overviewKo)은 새 값이 오기 전까지 둔다.
@@ -176,9 +179,11 @@ async function syncList(args: {
   });
 
   // 목록에서 사라진 항목은 비공개로 바꾼다. 데이터는 지우지 않는다(댓글 보존).
+  // 이번에 받은 유형의 목록에서 사라진 항목만 대상이다(다른 유형으로 옮겨진 항목은 그쪽 목록에서 살아난다).
   const gone = rows.filter(
     (r) =>
       r.isPublic &&
+      r.sourceType === sourceType &&
       !inputs.has(r.sourceId) &&
       (windowStart === null ||
         (r.startDate !== null && r.startDate >= windowStart)),
