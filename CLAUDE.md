@@ -2,16 +2,16 @@
 
 한국을 여행하는 외국인을 위한 여행지·행사 정보 플랫폼. 팀 10X, 1차 MVP 중간 발표 2027.01.06.
 
-전체 기획은 [docs/PLAN.md](docs/PLAN.md)에 있다. 작업 전에 해당 요구사항(ID)을 먼저 읽는다.
+전체 기획은 [docs/기획서.md](docs/기획서.md)에 있다. 1차 MVP 카드(1~10번)별 완료 기준과 구현 현황은 [docs/1차MVP.md](docs/1차MVP.md)에 있다. 작업 전에 해당 요구사항(ID)을 먼저 읽는다.
 
 ## 현재 단계
 
-- 기획 검토 초안 단계다. 기술 스택은 [docs/TECH_STACK.md](docs/TECH_STACK.md)를 따르며, 실제 레포 설정은 아직 만들어지지 않았다.
+- 기획 검토 초안 단계다. 기술 스택은 [docs/기술스택.md](docs/기술스택.md)를 따르며, 실제 레포 설정은 아직 만들어지지 않았다.
 - 코드나 설정 파일이 생기면 그 내용이 이 문서보다 우선한다. 불일치하면 사용자에게 보고한다.
 
 ## 기술 스택
 
-상세는 [docs/TECH_STACK.md](docs/TECH_STACK.md).
+상세는 [docs/기술스택.md](docs/기술스택.md).
 
 - pnpm 워크스페이스(`apps/*`, `packages/*`) + Turborepo. 루트에서 `pnpm dev`, `pnpm build`
 - TypeScript 7
@@ -27,7 +27,7 @@
 
 ## 데이터 모델
 
-Content(여행지·행사) / User(Google 회원) / Comment 3개 테이블. 상세는 [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
+Content(여행지·행사) / User(Google 회원) / Comment 3개 테이블. 상세는 [docs/데이터모델.md](docs/데이터모델.md).
 
 - 스키마 원본은 `apps/api/src/prisma/contract.prisma`. `contract.json`, `contract.d.ts`는 생성 파일이라 직접 수정하지 않는다.
 - Prisma 8은 기존 Prisma와 문법·API가 다르다. 쿼리는 `db.orm.public.<Model>`, 스키마 변경 후에는 `pnpm prisma:emit`을 실행한다. 작업 전에 `apps/api/node_modules/@prisma/orm-postgres/skills/prisma-8/SKILL.md`를 먼저 읽는다.
@@ -36,16 +36,16 @@ Content(여행지·행사) / User(Google 회원) / Comment 3개 테이블. 상�
 
 ## 데이터 수집
 
-TourAPI 국문 서비스에서 여행지·행사를 가져온다. 상세와 호출 한도는 [docs/DATA_MODEL.md](docs/DATA_MODEL.md)의 "TourAPI 수집", 코드는 `apps/api/src/tourapi`.
+TourAPI 국문 서비스에서 여행지·행사를 가져온다. 상세와 호출 한도는 [docs/데이터모델.md](docs/데이터모델.md)의 "TourAPI 수집", 코드는 `apps/api/src/tourapi`.
 
 - 실행은 `pnpm --filter api sync:tourapi`. 인증키(`TOURAPI_KEY`)는 `apps/api/env/.env.development`에만 둔다.
 - **하루 1,000회 한도가 있다.** 설명 조회는 `DETAIL_BUDGET`(기본 600)만큼만 하고 나머지는 다음 실행으로 넘어간다. 함부로 전체 재수집하지 않는다.
 - 영문은 영문 서비스(`EngService2`)에서 제목·주소·시·도만 채운다(좌표+국문 이름이 맞을 때만 연결). 영문 설명은 영문 ID 컬럼이 없어 아직 없다. 번역 API는 불필요할 수 있어 팀 확인 대기.
-- 정기 실행은 아직 없다.
+- 정기 실행은 스케줄러가 `node dist/scripts/sync-tourapi.js`를 부르는 방식이다(04:00 KST = 19:00 UTC). 스크립트 쪽(중복 실행 방지 락, 실패 시 종료 코드 1·JSON 로그·웹훅 알림)은 2026-12-18에 만들었고, **스케줄러 자체는 배포 방식(3번 카드)이 정해져야 연결한다.** 자세한 내용은 [docs/데이터모델.md](docs/데이터모델.md)의 "정기 실행".
 
 ## 조회 API
 
-GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 쿼리 예시는 [docs/API.md](docs/API.md), 코드는 `apps/api/src/contents`.
+GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 쿼리 예시는 [docs/조회API.md](docs/조회API.md), 코드는 `apps/api/src/contents`.
 
 - 지역(`regions`, 국문 시·도 이름)·기간(`from`/`to`, 행사만) 필터를 선택 인자로 더했다(2026-12-17, 팀 합의 전 추가라 확인 필요). 지역별 개수는 `contentRegionCounts`로 가져온다. 가격은 원본에 없어 필터가 없다.
 - 상세 이미지 목록은 `contentImages(id)`(2026-12-18 추가, 팀 합의 전). 상세를 열 때 TourAPI `detailImage2`를 1회 부르고 6시간 기억한다(한도를 같이 쓰므로 주의, 실패하면 대표 이미지만).
@@ -55,7 +55,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 댓글과 로그인
 
-상세 댓글(조회·작성·삭제)과 Google 로그인(토큰 방식)은 구현됐다. 규칙은 [docs/API.md](docs/API.md)의 "댓글"·"로그인" 절. 실제 Google 로그인(동의 화면 → 상세 복귀 → 댓글 작성)은 로컬에서 확인했다(2026-12-18, 테스트 상태 클라이언트라 등록한 테스트 사용자만 로그인된다). 배포 주소의 리디렉션 URI와 앱 게시 상태는 배포 때 정한다.
+상세 댓글(조회·작성·삭제)과 Google 로그인(토큰 방식)은 구현됐다. 규칙은 [docs/조회API.md](docs/조회API.md)의 "댓글"·"로그인" 절. 실제 Google 로그인(동의 화면 → 상세 복귀 → 댓글 작성)은 로컬에서 확인했다(2026-12-18, 테스트 상태 클라이언트라 등록한 테스트 사용자만 로그인된다). 배포 주소의 리디렉션 URI와 앱 게시 상태는 배포 때 정한다.
 
 - 시연용 댓글은 `pnpm --filter api db:seed:comments`로 넣는다(기존 데이터를 지우지 않고 가짜 회원 4명과 댓글 15건을 추가, 여러 번 실행해도 중복 없음). 전체 초기화인 `db:seed`와 다르다.
 - 삭제는 작성자 본인 또는 관리자만. 수정 기능은 정책 미확정이라 만들지 않았다.
@@ -67,18 +67,18 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 웹 화면
 
-행사 목록(`/events`, `/`는 여기로 이동), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/WEB.md](docs/WEB.md), 코드는 `apps/web/src`.
+행사 목록(`/events`, `/`는 여기로 이동), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/웹화면.md](docs/웹화면.md), 코드는 `apps/web/src`.
 
 - Next.js는 기존 버전과 다르다(`cacheComponents`). 작업 전에 `apps/web/node_modules/next/dist/docs/`를 읽고, 요청 시점 값(`searchParams`, `params`, API 호출)은 `<Suspense>` 안쪽에서 읽는다.
 - GraphQL 쿼리를 바꾸면 API를 띄운 상태에서 `pnpm graphql-codegen`(apps/web)을 실행한다. `src/gql`은 생성물이라 직접 수정하지 않는다.
 - 지도는 임시로 키 없는 구글지도 임베드다(비공식 주소라 바뀔 수 있음, 공급자 미확정, `LocationMap.tsx`·`map-url.ts`만 교체하면 됨). 한국 범위 밖 좌표는 숨긴다.
-- 스타일은 vanilla-extract. 색·간격은 `styles/tokens.css.ts`의 임시 토큰을, 버튼·뱃지는 `components/ui.css.ts`를 쓴다. 디자인 원칙은 [docs/WEB.md](docs/WEB.md)의 "디자인 원칙".
+- 스타일은 vanilla-extract. 색·간격은 `styles/tokens.css.ts`의 임시 토큰을, 버튼·뱃지는 `components/ui.css.ts`를 쓴다. 디자인 원칙은 [docs/웹화면.md](docs/웹화면.md)의 "디자인 원칙".
 - 외부 디자인 시스템(토스 TDS 등)의 컴포넌트·값·아이콘은 라이선스상 가져오지 않는다. 구조와 원칙만 참고한다.
 
 ## 서비스 요약
 
 - 카테고리 2개: **여행지**(상시), **행사**(시작·종료일 있음)
-- 행사 목록은 `/events`이고 `/`는 `/events`로 이동한다(2026-12-18, 2026-12-16에 만든 메인 페이지를 없앰. 첫 화면이 행사 목록이던 `docs/PLAN.md`와 같아짐).
+- 행사 목록은 `/events`이고 `/`는 `/events`로 이동한다(2026-12-18, 2026-12-16에 만든 메인 페이지를 없앰. 첫 화면이 행사 목록이던 `docs/기획서.md`와 같아짐).
 - 데이터: TourAPI 단일 소스, 전국, 여행지 유형 12/14. 행사와 여행지는 서로 연결하지 않는다.
 - UI·데이터는 영어를 지원한다.
 - 로그인: Google만 지원, 이메일 가입 없음.
@@ -89,7 +89,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 - 시간대는 KST. 행사는 종료일 다음 날 0시부터 "종료". 종료일이 없으면 시작일 하루만 진행.
 - 행사 목록 정렬: 진행 중 우선, 다음 시작일이 가까운 순. 여행지 목록: 이미지 보유 우선, 최근 수정순.
-- 회원 저장 정보는 Google ID, 이메일, 표시 이름, 프로필 사진 URL뿐이다. 로그인 유지는 30일이며 이용 시 연장한다. 방식은 토큰으로 결정·구현(2026-12-16, 세부는 `docs/PLAN.md` 11장).
+- 회원 저장 정보는 Google ID, 이메일, 표시 이름, 프로필 사진 URL뿐이다. 로그인 유지는 30일이며 이용 시 연장한다. 방식은 토큰으로 결정·구현(2026-12-16, 세부는 `docs/기획서.md` 11장).
 - 탈퇴하면 계정, 개인정보, 본인 댓글을 삭제한다.
 - TourAPI에서 사라진 콘텐츠는 비공개 처리한다.
 
@@ -102,7 +102,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 작업 지침
 
-- 맡은 카드와 `docs/PLAN.md`의 해당 요구사항 ID, 공통 계약(CT-xx)부터 확인한다.
+- 맡은 카드와 `docs/기획서.md`의 해당 요구사항 ID, 공통 계약(CT-xx)부터 확인한다.
 - 다른 담당자의 파일과 문서는 수정하지 않는다. 공유 계약 변경은 제안으로 남긴다.
 - 수정 전에 영향 범위를 확인하고, 수정 후 테스트와 문서의 일치를 검증한다.
 - 문서와 코드 실행 결과가 다르면 불일치를 보고한다.
@@ -119,4 +119,4 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 열린 질문
 
-컨벤션, 번역 공급자, 지도 공급자, AWS 구성(ECS/EC2), 종료 행사 노출 정책, 정식 1차 마감일은 미정이다. 목록은 `docs/PLAN.md` 8장을 따른다.
+컨벤션, 번역 공급자, 지도 공급자, AWS 구성(ECS/EC2), 종료 행사 노출 정책, 정식 1차 마감일은 미정이다. 목록은 `docs/기획서.md` 8장을 따른다.
