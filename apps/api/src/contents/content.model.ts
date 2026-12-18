@@ -38,6 +38,20 @@ export class Content {
   @Field(() => String, { nullable: true })
   addressKo: string | null;
 
+  // 공식 홈페이지 주소(http/https만). 없으면 null
+  @Field(() => String, { nullable: true })
+  homepage: string | null;
+
+  // 이용 시간·요금·쉬는 날(국문 원문 글). 행사는 공연 시간·요금, 쉬는 날은 없다.
+  @Field(() => String, { nullable: true })
+  useTimeKo: string | null;
+
+  @Field(() => String, { nullable: true })
+  useFeeKo: string | null;
+
+  @Field(() => String, { nullable: true })
+  restDateKo: string | null;
+
   @Field(() => String, { nullable: true })
   addressEn: string | null;
 
@@ -88,4 +102,14 @@ export class RegionCount {
 
   @Field(() => Int)
   count: number;
+}
+
+// 상세 이미지 한 장: 주소와 공공누리 유형(1~4, 모르면 null)
+@ObjectType()
+export class ContentImage {
+  @Field(() => String)
+  url: string;
+
+  @Field(() => Int, { nullable: true })
+  kogl: number | null;
 }

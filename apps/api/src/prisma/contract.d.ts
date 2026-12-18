@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'f97b39c64660a6f04f4e5ac974bd9ac4940f2b70aeede8cc67deb60567e4e692'>;
+  StorageHashBase<'d53d9fa6fb29f687ee450b812e1aa0a9b72116b1e26e97ab16924173c3027f7f'>;
 export type ExecutionHash =
   ExecutionHashBase<'90fbcceea2b4c18feaa67b37a195dd7d6c31430f71f5518e261341da2e280df8'>;
 export type ProfileHash =
@@ -350,8 +350,11 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Content']['createdAt'];
     detailSyncedAt: FieldOutputTypes['public']['Content']['detailSyncedAt'];
     endDate: FieldOutputTypes['public']['Content']['endDate'];
+    homepage: FieldOutputTypes['public']['Content']['homepage'];
     id: FieldOutputTypes['public']['Content']['id'];
+    imageKogl: FieldOutputTypes['public']['Content']['imageKogl'];
     imageUrl: FieldOutputTypes['public']['Content']['imageUrl'];
+    introSyncedAt: FieldOutputTypes['public']['Content']['introSyncedAt'];
     isPublic: FieldOutputTypes['public']['Content']['isPublic'];
     latitude: FieldOutputTypes['public']['Content']['latitude'];
     longitude: FieldOutputTypes['public']['Content']['longitude'];
@@ -359,13 +362,17 @@ export namespace Models {
     overviewKo: FieldOutputTypes['public']['Content']['overviewKo'];
     regionEn: FieldOutputTypes['public']['Content']['regionEn'];
     regionKo: FieldOutputTypes['public']['Content']['regionKo'];
+    restDateKo: FieldOutputTypes['public']['Content']['restDateKo'];
     sourceId: FieldOutputTypes['public']['Content']['sourceId'];
     sourceModifiedAt: FieldOutputTypes['public']['Content']['sourceModifiedAt'];
     sourceType: FieldOutputTypes['public']['Content']['sourceType'];
     startDate: FieldOutputTypes['public']['Content']['startDate'];
     titleEn: FieldOutputTypes['public']['Content']['titleEn'];
     titleKo: FieldOutputTypes['public']['Content']['titleKo'];
+    translatedAt: FieldOutputTypes['public']['Content']['translatedAt'];
     updatedAt: FieldOutputTypes['public']['Content']['updatedAt'];
+    useFeeKo: FieldOutputTypes['public']['Content']['useFeeKo'];
+    useTimeKo: FieldOutputTypes['public']['Content']['useTimeKo'];
     comments: public_Comment[];
     readonly [RelationKeys]?: 'comments';
   };
@@ -545,6 +552,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly homepage: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -555,10 +568,23 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly imageKogl: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly imageUrl: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly introSyncedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly isPublic: {
@@ -607,6 +633,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly restDateKo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly sourceId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -644,12 +676,31 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly translatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly useFeeKo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly useTimeKo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -859,13 +910,29 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
+              readonly homepage: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly imageKogl: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly imageUrl: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly introSyncedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly isPublic: {
                 readonly nullable: false;
@@ -892,6 +959,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly regionKo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly restDateKo: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -923,6 +994,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly translatedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -930,6 +1009,14 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly useFeeKo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly useTimeKo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -955,8 +1042,11 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly detailSyncedAt: { readonly column: 'detailSyncedAt' };
                 readonly endDate: { readonly column: 'endDate' };
+                readonly homepage: { readonly column: 'homepage' };
                 readonly id: { readonly column: 'id' };
+                readonly imageKogl: { readonly column: 'imageKogl' };
                 readonly imageUrl: { readonly column: 'imageUrl' };
+                readonly introSyncedAt: { readonly column: 'introSyncedAt' };
                 readonly isPublic: { readonly column: 'isPublic' };
                 readonly latitude: { readonly column: 'latitude' };
                 readonly longitude: { readonly column: 'longitude' };
@@ -964,13 +1054,17 @@ type ContractBase = Omit<
                 readonly overviewKo: { readonly column: 'overviewKo' };
                 readonly regionEn: { readonly column: 'regionEn' };
                 readonly regionKo: { readonly column: 'regionKo' };
+                readonly restDateKo: { readonly column: 'restDateKo' };
                 readonly sourceId: { readonly column: 'sourceId' };
                 readonly sourceModifiedAt: { readonly column: 'sourceModifiedAt' };
                 readonly sourceType: { readonly column: 'sourceType' };
                 readonly startDate: { readonly column: 'startDate' };
                 readonly titleEn: { readonly column: 'titleEn' };
                 readonly titleKo: { readonly column: 'titleKo' };
+                readonly translatedAt: { readonly column: 'translatedAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly useFeeKo: { readonly column: 'useFeeKo' };
+                readonly useTimeKo: { readonly column: 'useTimeKo' };
               };
             };
           };

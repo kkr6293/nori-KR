@@ -1,8 +1,11 @@
 import {
   cleanOverview,
+  extractHomepage,
+  parseKogl,
   toContentInput,
   toCoordinate,
   toDay,
+  toIntroFields,
   toModifiedAt,
 } from '../../src/tourapi/tourapi.mapper.js';
 
@@ -302,5 +305,108 @@ describe('toEnglishInput', () => {
 
   it('한쪽 이름만 있으면 null', () => {
     expect(toEnglishInput({ title: 'Seoul Tower' }, new Map())).toBeNull();
+  });
+});
+
+describe('extractHomepage', () => {
+  it('문장 안의 첫 주소를 뽑는다', () => {
+    expect(
+      extractHomepage(
+        '공식 홈페이지 https://www.thepainters.co.kr/\n공식 인스타그램 https://www.instagram.com/painters_official/',
+      ),
+    ).toBe('https://www.thepainters.co.kr/');
+  });
+
+  it('HTML 링크의 href를 쓴다', () => {
+    expect(
+      extractHomepage(
+        '<a href="http://example.com/a" target="_blank">링크</a>',
+      ),
+    ).toBe('http://example.com/a');
+  });
+
+  it('스킴이 없는 www 주소에는 https를 붙인다', () => {
+    expect(extractHomepage('www.example.com')).toBe('https://www.example.com/');
+  });
+
+  it('끝의 구두점은 뗀다', () => {
+    expect(extractHomepage('(https://example.com/x).')).toBe(
+      'https://example.com/x',
+    );
+  });
+
+  it('http/https가 아닌 주소와 주소가 없는 글은 null', () => {
+    expect(extractHomepage('<a href="javascript:alert(1)">x</a>')).toBeNull();
+    expect(extractHomepage('문의 전화 02-123-4567')).toBeNull();
+    expect(extractHomepage('')).toBeNull();
+    expect(extractHomepage(undefined)).toBeNull();
+  });
+});
+
+describe('toIntroFields', () => {
+  it('관광지(12)는 이용 시간과 쉬는 날', () => {
+    expect(
+      toIntroFields(12, { usetime: '상시 개방', restdate: '연중무휴' }),
+    ).toEqual({
+      useTimeKo: '상시 개방',
+      useFeeKo: null,
+      restDateKo: '연중무휴',
+    });
+  });
+
+  it('문화시설(14)은 이용 시간·요금·쉬는 날, HTML은 일반 글로', () => {
+    expect(
+      toIntroFields(14, {
+        usetimeculture: '10:00~18:00<br />(입장 마감 17:30)',
+        usefee: '무료',
+        restdateculture: '매주 월요일',
+      }),
+    ).toEqual({
+      useTimeKo: '10:00~18:00\n(입장 마감 17:30)',
+      useFeeKo: '무료',
+      restDateKo: '매주 월요일',
+    });
+  });
+
+  it('행사(15)는 공연 시간과 요금(usetimefestival)', () => {
+    expect(
+      toIntroFields(15, { playtime: '14:00 / 17:00', usetimefestival: '무료' }),
+    ).toEqual({
+      useTimeKo: '14:00 / 17:00',
+      useFeeKo: '무료',
+      restDateKo: null,
+    });
+  });
+
+  it('빈 값은 null, 너무 긴 글은 1000자로 자른다', () => {
+    expect(
+      toIntroFields(12, { usetime: '  ', restdate: '' }).useTimeKo,
+    ).toBeNull();
+    expect(
+      toIntroFields(12, { usetime: 'a'.repeat(1500) }).useTimeKo,
+    ).toHaveLength(1000);
+  });
+
+  it('모르는 유형은 모두 null', () => {
+    expect(toIntroFields(39, { usetime: 'x' })).toEqual({
+      useTimeKo: null,
+      useFeeKo: null,
+      restDateKo: null,
+    });
+  });
+});
+
+describe('parseKogl', () => {
+  it('Type1~Type4를 1~4로 바꾼다', () => {
+    expect(parseKogl('Type1')).toBe(1);
+    expect(parseKogl('Type3')).toBe(3);
+    expect(parseKogl(' type4 ')).toBe(4);
+  });
+
+  it('비었거나 모르는 값은 null', () => {
+    expect(parseKogl('')).toBeNull();
+    expect(parseKogl(undefined)).toBeNull();
+    expect(parseKogl('Type5')).toBeNull();
+    expect(parseKogl('other')).toBeNull();
   });
 });

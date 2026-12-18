@@ -3,6 +3,7 @@ import { Args, Int, Query, Resolver } from '@nestjs/graphql';
 import {
   Content,
   ContentCategory,
+  ContentImage,
   ContentPage,
   RegionCount,
 } from './content.model.js';
@@ -66,11 +67,21 @@ export class ContentsResolver {
     return this.contents.detail(id);
   }
 
-  // 상세 화면의 이미지 목록(대표 이미지가 맨 앞). 추가 이미지는 TourAPI에서 가져오며 실패하면 대표 이미지만 준다.
-  @Query(() => [String], { name: 'contentImages' })
+  // 비공개(TourAPI에서 사라진) 콘텐츠인지. 없는 ID나 다른 카테고리의 ID는 false.
+  @Query(() => Boolean, { name: 'contentRemoved' })
+  contentRemoved(
+    @Args('id', { type: () => Int }) id: number,
+    @Args('category', { type: () => ContentCategory })
+    category: ContentCategory,
+  ): Promise<boolean> {
+    return this.contents.isRemoved(id, category);
+  }
+
+  // 상세 화면의 이미지 목록(대표 이미지가 맨 앞). 추가 이미지는 TourAPI에서 가져오며 실패하면 대표 이미지만 준다. 이미지마다 공공누리 유형(kogl)이 붙는다.
+  @Query(() => [ContentImage], { name: 'contentImages' })
   contentImages(
     @Args('id', { type: () => Int }) id: number,
-  ): Promise<string[]> {
+  ): Promise<ContentImage[]> {
     return this.images.images(id);
   }
 }

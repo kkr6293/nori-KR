@@ -26,7 +26,13 @@ export function toMessage(outcome: SyncOutcome): string {
   return (
     `[Nori] TourAPI 수집 완료 (${outcome.seconds}초): ` +
     `추가 ${s.created}, 갱신 ${s.updated}, 비공개 ${s.hidden}, ` +
-    `설명 ${s.detailsFetched}건 받음(남은 ${s.detailsPending}건), 남은 호출 ${s.remainingCalls ?? '?'}회`
+    `상세(설명·홈페이지·이용 정보) ${s.detailsFetched}건 받음(남은 ${s.detailsPending}건), 남은 호출 ${s.remainingCalls ?? '?'}회` +
+    (s.translation
+      ? `, 번역 ${s.translation.translated}건` +
+        (s.translation.stoppedReason
+          ? `(중단: ${s.translation.stoppedReason})`
+          : '')
+      : '')
   );
 }
 

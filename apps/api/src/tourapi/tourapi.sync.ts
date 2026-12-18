@@ -1,4 +1,6 @@
+import { or } from '@prisma/orm-postgres/orm-client';
 import { db } from '#prisma/db.js';
+import type { TranslateSummary } from '../translate/translate.sync.js';
 import { TourApiQuotaError, type TourApiClient } from './tourapi.client.js';
 import {
   ENG_PLACE_TYPE_IDS,
@@ -6,6 +8,9 @@ import {
   PLACE_TYPE_IDS,
   cleanOverview,
   coordinateKey,
+  extractHomepage,
+  parseKogl,
+  toIntroFields,
   pickMatch,
   toEnglishInput,
   type EnglishInput,
@@ -16,7 +21,7 @@ import {
 
 export type SyncOptions = {
   client: TourApiClient;
-  // 상세(설명) 호출에 쓸 최대 횟수. 일일 한도 1,000회에서 목록 수집(약 20회)을 뺀 값 이하로 둔다.
+  // 상세(설명·홈페이지·이용 정보) 호출에 쓸 최대 횟수. 일일 한도 1,000회에서 목록 수집(약 20회)을 뺀 값 이하로 둔다.
   detailBudget: number;
   log?: (message: string) => void;
 };
@@ -31,6 +36,8 @@ export type SyncSummary = {
   detailsPending: number;
   calls: number;
   remainingCalls: number | null;
+  // 영어 자동 번역 결과. 키가 없거나 번역을 끄면 없다.
+  translation?: TranslateSummary;
 };
 
 type ExistingRow = {
@@ -166,11 +173,12 @@ async function syncList(args: {
       current.sourceType !== input.sourceType ||
       !sameTime(current.sourceModifiedAt, input.sourceModifiedAt)
     ) {
-      // 원본이 바뀌었으면 설명도 다시 가져오도록 표시를 지운다. 이미 받은 설명(overviewKo)은 새 값이 오기 전까지 둔다.
+      // 원본이 바뀌었으면 설명·이용 정보도 다시 가져오도록 표시를 지운다. 이미 받은 설명(overviewKo)은 새 값이 오기 전까지 둔다.
       await db.orm.public.Content.where({ id: current.id }).update({
         ...input,
         isPublic: true,
         detailSyncedAt: null,
+        introSyncedAt: null,
       });
       summary.updated += 1;
     } else {
@@ -197,7 +205,15 @@ async function syncList(args: {
   summary.hidden += gone.length;
 }
 
+// 설명·홈페이지(detailCommon2)와 이용 정보(detailIntro2) 중 하나라도 없으면 가져올 상세가 남은 항목이다.
+// 항목 하나에 필요한 호출 수(0~2회). 설명·홈페이지와 이용 정보는 각각 1회씩 부른다.
+const callCost = (row: {
+  detailSyncedAt: Date | null;
+  introSyncedAt: Date | null;
+}) => (row.detailSyncedAt ? 0 : 1) + (row.introSyncedAt ? 0 : 1);
+
 // 상세가 필요한 항목을 우선순위대로 가져온다: 행사 -> 이미지 있는 여행지 -> 나머지 여행지.
+// budget은 항목 수가 아니라 호출 수다(항목당 최대 2회).
 async function syncDetails(
   client: TourApiClient,
   budget: number,
@@ -219,9 +235,9 @@ async function syncDetails(
   let left = budget;
   for (const group of groups) {
     if (left <= 0) break;
-    const pending = await group()
+    const candidates = await group()
       .where((c) => c.isPublic.eq(true))
-      .where((c) => c.detailSyncedAt.isNull())
+      .where((c) => or(c.detailSyncedAt.isNull(), c.introSyncedAt.isNull()))
       .orderBy([
         (c) => c.sourceModifiedAt.desc({ nulls: 'last' }),
         (c) => c.id.desc(),
@@ -229,20 +245,50 @@ async function syncDetails(
       .limit(left)
       .all();
 
+    // 호출 예산 안에 들어가는 만큼만 처리한다.
+    const pending: typeof candidates = [];
+    let cost = 0;
+    for (const row of candidates) {
+      const c = callCost(row);
+      if (cost + c > left) break;
+      pending.push(row);
+      cost += c;
+    }
+
     await runPool(pending, 2, async (row) => {
-      const page = await client.request('detailCommon2', {
-        contentId: row.sourceId,
-      });
-      const overview = cleanOverview(page.items[0]?.overview);
-      // 상세가 없는 항목도 처리됨으로 표시해서 매번 다시 호출하지 않는다.
-      await db.orm.public.Content.where({ id: row.id }).update({
-        ...(overview ? { overviewKo: overview } : {}),
-        detailSyncedAt: new Date(),
-      });
+      const update: Record<string, unknown> = {};
+      if (!row.detailSyncedAt) {
+        const page = await client.request('detailCommon2', {
+          contentId: row.sourceId,
+        });
+        const overview = cleanOverview(page.items[0]?.overview);
+        if (overview) {
+          update.overviewKo = overview;
+          // 설명이 바뀌었으니 영어 번역도 다시 한다. 이미 있는 번역(overviewEn)은 새 번역이 올 때까지 둔다.
+          update.translatedAt = null;
+        }
+        update.homepage = extractHomepage(page.items[0]?.homepage);
+        // 유형이 없는 이미지는 0으로 적어 "확인했지만 없음"을 구분한다(비어 있으면 아직 모름).
+        update.imageKogl = parseKogl(page.items[0]?.cpyrhtDivCd) ?? 0;
+        // 상세가 없는 항목도 처리됨으로 표시해서 매번 다시 호출하지 않는다.
+        update.detailSyncedAt = new Date();
+      }
+      if (!row.introSyncedAt) {
+        const page = await client.request('detailIntro2', {
+          contentId: row.sourceId,
+          contentTypeId: row.sourceType,
+        });
+        Object.assign(
+          update,
+          toIntroFields(row.sourceType, page.items[0] ?? {}),
+        );
+        update.introSyncedAt = new Date();
+      }
+      await db.orm.public.Content.where({ id: row.id }).update(update);
       summary.detailsFetched += 1;
     });
-    left -= pending.length;
-    log(`상세 ${pending.length}건 처리`);
+    left -= cost;
+    log(`상세 ${pending.length}건 처리(호출 ${cost}회)`);
   }
 }
 
@@ -250,7 +296,7 @@ async function countPendingDetails(): Promise<number> {
   const { total } = await db.orm.public.Content.where((c) =>
     c.isPublic.eq(true),
   )
-    .where((c) => c.detailSyncedAt.isNull())
+    .where((c) => or(c.detailSyncedAt.isNull(), c.introSyncedAt.isNull()))
     .aggregate((a) => ({ total: a.count() }));
   return total;
 }

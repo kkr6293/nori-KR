@@ -93,6 +93,16 @@ export class ContentsService {
     return this.toContent(row, kstToday());
   }
 
+  // TourAPI에서 사라져 비공개가 된 콘텐츠인지. 상세 화면이 "없는 ID(404)"와 "사라진 콘텐츠 안내"를 구분하는 데 쓴다.
+  // 다른 카테고리의 주소로 열면 안내하지 않는다(일반 404).
+  async isRemoved(id: number, category: ContentCategory): Promise<boolean> {
+    const row = await db.orm.public.Content.first({ id });
+    if (!row || row.isPublic) return false;
+    return (
+      row.category === (category === ContentCategory.EVENT ? 'event' : 'place')
+    );
+  }
+
   // 행사 조건(검색어·상태·지역·기간)을 건 컬렉션. 목록과 지역별 개수가 같은 조건을 쓴다.
   private eventBase(
     q: string | null,
@@ -271,6 +281,10 @@ export class ContentsService {
       overviewKo: row.overviewKo,
       overviewEn: row.overviewEn,
       addressKo: row.addressKo,
+      homepage: row.homepage,
+      useTimeKo: row.useTimeKo,
+      useFeeKo: row.useFeeKo,
+      restDateKo: row.restDateKo,
       addressEn: row.addressEn,
       regionKo: row.regionKo,
       regionEn: row.regionEn,

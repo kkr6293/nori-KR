@@ -2,8 +2,10 @@
 // 실행: pnpm --filter api sync:tourapi
 //
 // 환경변수(모두 선택)
-//   DETAIL_BUDGET          상세(설명) 호출 수 상한. 기본 600
+//   DETAIL_BUDGET          상세(설명·홈페이지·이용 정보) 호출 수 상한. 기본 600
 //   SKIP_ENGLISH=1         영문 서비스 반영을 건너뜀
+//   TRANSLATE_BUDGET       Gemini 번역 호출 수 상한(호출 하나에 여러 항목). 기본 40, 0이면 번역 안 함. GEMINI_API_KEY가 있어야 한다
+//   GEMINI_MIN_GAP_MS      Gemini 호출 사이 최소 간격(ms). 기본 7000(무료 분당 한도 대비)
 //   SYNC_ALERT_WEBHOOK_URL 실패 시 알림을 보낼 웹훅 주소(Slack·Discord 호환). 없으면 알림 없음
 //   SYNC_NOTIFY_SUCCESS=1  성공했을 때도 알림
 //
@@ -22,6 +24,8 @@ import {
   type SyncOutcome,
 } from '../tourapi/sync-report.js';
 import { syncEnglish, syncTourApi } from '../tourapi/tourapi.sync.js';
+import { GeminiTranslator } from '../translate/gemini.client.js';
+import { translatePending } from '../translate/translate.sync.js';
 
 const started = Date.now();
 const seconds = () => Math.round((Date.now() - started) / 1000);
@@ -43,6 +47,24 @@ async function run(key: string): Promise<SyncOutcome> {
         log,
       );
       log(`영문 반영 완료 ${JSON.stringify(english)}`);
+    }
+
+    // 설명 영어 번역(Gemini). 키가 없거나 TRANSLATE_BUDGET=0이면 건너뛴다.
+    // 번역이 실패해도 수집은 성공으로 끝나고, 이유는 결과 문구에 남는다.
+    const translateBudget = Number(process.env.TRANSLATE_BUDGET ?? 40);
+    if (config.GEMINI_API_KEY && translateBudget > 0) {
+      summary.translation = await translatePending({
+        translator: new GeminiTranslator({
+          apiKey: config.GEMINI_API_KEY,
+          model: config.GEMINI_MODEL,
+          minGapMs: Number(process.env.GEMINI_MIN_GAP_MS ?? 7000),
+        }),
+        budget: translateBudget,
+        log,
+      });
+      log(`번역 완료 ${JSON.stringify(summary.translation)}`);
+    } else {
+      log('번역 건너뜀(GEMINI_API_KEY가 없거나 TRANSLATE_BUDGET=0)');
     }
     return summary;
   });

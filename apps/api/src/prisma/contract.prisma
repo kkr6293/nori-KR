@@ -33,6 +33,8 @@ model Content {
   regionKo         String?
   regionEn         String?
   imageUrl         String?
+  // 대표 이미지의 공공누리 유형(1~4), 확인했지만 유형이 없으면 0, 아직 모르면 비어 있다(상세를 열 때 채운다).
+  imageKogl        Int?
   latitude         Float?
   longitude        Float?
   // 행사 기간 (달력 날짜, KST 기준으로 해석). 여행지는 비워 둔다.
@@ -42,6 +44,15 @@ model Content {
   isPublic         Boolean          @default(true)
   // TourAPI 원본의 최종 수정 시각 (여행지 정렬 기준)
   sourceModifiedAt DateTime?
+  // 공식 홈페이지 주소(http/https만), 이용 시간·요금·쉬는 날(국문 원문). 비어 있으면 화면에서 숨긴다.
+  homepage         String?
+  useTimeKo        String?
+  useFeeKo         String?
+  restDateKo       String?
+  // 설명(overviewKo)을 영어(overviewEn)로 자동 번역한 시각. 비어 있으면 번역해야 하고, 설명이 바뀌면 비운다.
+  translatedAt     DateTime?
+  // 이용 정보(detailIntro2)를 마지막으로 가져온 시각. 비어 있으면 가져와야 한다.
+  introSyncedAt    DateTime?
   // 상세(설명)를 마지막으로 가져온 시각. 비어 있거나 원본이 바뀌면 다시 가져온다.
   detailSyncedAt   DateTime?
   createdAt        DateTime         @default(now())

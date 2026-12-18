@@ -74,6 +74,72 @@ export function cleanOverview(html: string | undefined): string | null {
   return cleaned || null;
 }
 
+// 공공누리 유형: TourAPI의 'Type1'~'Type4'를 1~4로 바꾼다. 비었거나 모르는 값은 null.
+export function parseKogl(value: string | undefined): number | null {
+  const m = /^Type([1-4])$/i.exec(value?.trim() ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+const MAX_INTRO_LENGTH = 1000;
+
+// 홈페이지 칸의 글(HTML 링크나 "공식 홈페이지 https://..." 같은 문장)에서 첫 http/https 주소만 뽑는다.
+// 다른 스킴(javascript: 등)은 받지 않는다.
+export function extractHomepage(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const href = /href\s*=\s*["']([^"']+)["']/i.exec(raw)?.[1];
+  const match = href ?? /(?:https?:\/\/|www\.)[^\s<>"']+/i.exec(raw)?.[0];
+  if (!match) return null;
+  const candidate = match
+    .replace(/[)\].,;]+$/, '')
+    .replace(/^(?=www\.)/i, 'https://');
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (url.href.length > 500) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+export type IntroFields = {
+  useTimeKo: string | null;
+  useFeeKo: string | null;
+  restDateKo: string | null;
+};
+
+function intro(value: string | undefined): string | null {
+  const cleaned = cleanOverview(value);
+  return cleaned ? cleaned.slice(0, MAX_INTRO_LENGTH) : null;
+}
+
+// 이용 정보(detailIntro2)는 유형마다 필드 이름이 달라서 한 모양으로 맞춘다.
+// 관광지(12): 이용 시간·쉬는 날 / 문화시설(14): 이용 시간·요금·쉬는 날 / 행사(15): 공연 시간·요금(이용 요금 칸 이름이 usetimefestival이다).
+export function toIntroFields(sourceType: number, item: TourItem): IntroFields {
+  switch (sourceType) {
+    case 12:
+      return {
+        useTimeKo: intro(item.usetime),
+        useFeeKo: null,
+        restDateKo: intro(item.restdate),
+      };
+    case 14:
+      return {
+        useTimeKo: intro(item.usetimeculture),
+        useFeeKo: intro(item.usefee),
+        restDateKo: intro(item.restdateculture),
+      };
+    case EVENT_TYPE_ID:
+      return {
+        useTimeKo: intro(item.playtime),
+        useFeeKo: intro(item.usetimefestival),
+        restDateKo: null,
+      };
+    default:
+      return { useTimeKo: null, useFeeKo: null, restDateKo: null };
+  }
+}
+
 // 법정동 시·도 코드 -> 이름. 코드 표에 없으면 주소의 첫 단어를 쓴다.
 export function resolveRegion(
   code: string | undefined,

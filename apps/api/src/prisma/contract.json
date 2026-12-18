@@ -215,8 +215,22 @@
                   "kind": "scalar"
                 }
               },
+              "homepage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "imageKogl": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -227,6 +241,16 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "introSyncedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "isPublic": {
@@ -278,6 +302,13 @@
                   "kind": "scalar"
                 }
               },
+              "restDateKo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "sourceId": {
                 "nullable": false,
                 "type": {
@@ -323,6 +354,16 @@
                   "kind": "scalar"
                 }
               },
+              "translatedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -331,6 +372,20 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "useFeeKo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "useTimeKo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
                 }
               }
             },
@@ -371,11 +426,20 @@
                 "endDate": {
                   "column": "endDate"
                 },
+                "homepage": {
+                  "column": "homepage"
+                },
                 "id": {
                   "column": "id"
                 },
+                "imageKogl": {
+                  "column": "imageKogl"
+                },
                 "imageUrl": {
                   "column": "imageUrl"
+                },
+                "introSyncedAt": {
+                  "column": "introSyncedAt"
                 },
                 "isPublic": {
                   "column": "isPublic"
@@ -398,6 +462,9 @@
                 "regionKo": {
                   "column": "regionKo"
                 },
+                "restDateKo": {
+                  "column": "restDateKo"
+                },
                 "sourceId": {
                   "column": "sourceId"
                 },
@@ -416,8 +483,17 @@
                 "titleKo": {
                   "column": "titleKo"
                 },
+                "translatedAt": {
+                  "column": "translatedAt"
+                },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "useFeeKo": {
+                  "column": "useFeeKo"
+                },
+                "useTimeKo": {
+                  "column": "useTimeKo"
                 }
               },
               "namespaceId": "public",
@@ -721,6 +797,11 @@
                   "dataType": "pg/date",
                   "nullable": true
                 },
+                "homepage": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -730,10 +811,23 @@
                   },
                   "nullable": false
                 },
+                "imageKogl": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "imageUrl": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "introSyncedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "isPublic": {
                   "codecId": "pg/bool@1",
@@ -774,6 +868,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "restDateKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "sourceId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -807,6 +906,14 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "translatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -818,6 +925,16 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "useFeeKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "useTimeKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -949,7 +1066,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f97b39c64660a6f04f4e5ac974bd9ac4940f2b70aeede8cc67deb60567e4e692"
+    "storageHash": "d53d9fa6fb29f687ee450b812e1aa0a9b72116b1e26e97ab16924173c3027f7f"
   },
   "execution": {
     "executionHash": "90fbcceea2b4c18feaa67b37a195dd7d6c31430f71f5518e261341da2e280df8",
