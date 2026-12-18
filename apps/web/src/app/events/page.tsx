@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import { ListPage, type SearchParams } from '@/features/contents/ListPage';
+
+export const metadata: Metadata = {
+  title: 'Festivals',
+  description:
+    'Festivals and events across Korea. Filter by region and dates to plan your trip.',
+  alternates: { canonical: '/events' },
+};
 
 export default function EventsPage({
   searchParams,

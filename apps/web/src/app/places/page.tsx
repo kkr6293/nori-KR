@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import { ListPage, type SearchParams } from '@/features/contents/ListPage';
+
+export const metadata: Metadata = {
+  title: 'Travel',
+  description:
+    'Places to visit across Korea, from palaces and beaches to museums and local sights.',
+  alternates: { canonical: '/places' },
+};
 
 export default function PlacesPage({
   searchParams,

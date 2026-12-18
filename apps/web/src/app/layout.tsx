@@ -3,11 +3,21 @@ import { Suspense } from 'react';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '@/styles/global.css';
 import { HeaderWithViewer } from '@/components/HeaderWithViewer';
+import { Footer } from '@/components/Footer';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: { default: 'Nori', template: '%s | Nori' },
-  description:
-    'Discover festivals, events and places to visit in Korea, in English.',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    siteName: SITE_NAME,
+    type: 'website',
+    locale: 'en_US',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -19,6 +29,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <HeaderWithViewer />
         </Suspense>
         {children}
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </body>
     </html>
   );
