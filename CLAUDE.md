@@ -55,11 +55,12 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 댓글과 로그인
 
-상세 댓글(조회·작성·삭제)과 Google 로그인(토큰 방식)은 구현됐다. 규칙은 [docs/API.md](docs/API.md)의 "댓글"·"로그인" 절. **Google OAuth 클라이언트가 아직 없어 실제 Google 로그인은 시험하지 못했다.**
+상세 댓글(조회·작성·삭제)과 Google 로그인(토큰 방식)은 구현됐다. 규칙은 [docs/API.md](docs/API.md)의 "댓글"·"로그인" 절. 실제 Google 로그인(동의 화면 → 상세 복귀 → 댓글 작성)은 로컬에서 확인했다(2026-12-18, 테스트 상태 클라이언트라 등록한 테스트 사용자만 로그인된다). 배포 주소의 리디렉션 URI와 앱 게시 상태는 배포 때 정한다.
 
 - 시연용 댓글은 `pnpm --filter api db:seed:comments`로 넣는다(기존 데이터를 지우지 않고 가짜 회원 4명과 댓글 15건을 추가, 여러 번 실행해도 중복 없음). 전체 초기화인 `db:seed`와 다르다.
 - 삭제는 작성자 본인 또는 관리자만. 수정 기능은 정책 미확정이라 만들지 않았다.
 - 로그인: 전용 화면 `/login`(왼쪽 사진, 오른쪽 Google 버튼) → 웹이 Google 동의 화면 → 콜백에서 API `loginWithGoogle`로 토큰을 받아 httpOnly 쿠키(`nori_token`)에 저장하고, API 요청에 `Authorization: Bearer`로 보낸다. 코드는 API `apps/api/src/auth`, 웹 `app/auth/google`·`proxy.ts`·`lib/viewer.ts`·`features/auth`.
+- AUTH-04(로그인 근처 공개 정보 안내)는 현재 화면에 없다. 1차에서 넣을지 팀 확인 전까지 보류(2026-12-18). 문구는 `features/auth/public-notice.ts`에 남겨 두었다.
 - 클라이언트 ID·비밀값과 토큰 서명 비밀값은 환경변수로만 둔다(채팅·코드·문서에 적지 않는다).
 - 개발 전용 임시 사용자(`x-dev-user-id` 헤더, `DEV_COMMENT_USER_ID`)는 웹에 `GOOGLE_CLIENT_ID`가 없는 개발 환경에서만 동작하고 운영에서는 항상 무시된다.
 - GraphQL 리졸버에서 던진 예외는 `AllExceptionsFilter`가 `extensions.code`(`UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `BAD_REQUEST`)로 바꿔 준다.
