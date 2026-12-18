@@ -1,10 +1,10 @@
 import { createVar, style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
+import { MOBILE_GUTTER, MOBILE_QUERY } from '@/styles/layout';
 
 // 헤더 색은 이 변수로 바꾼다.
 const fg = createVar();
 const fgMuted = createVar();
-const accent = createVar();
 
 export const header = style({
   position: 'sticky',
@@ -21,7 +21,6 @@ export const solid = style({
   vars: {
     [fg]: vars.color.text,
     [fgMuted]: vars.color.textMuted,
-    [accent]: vars.color.primary,
   },
   background: vars.color.surface,
   borderBottomColor: vars.color.divider,
@@ -38,6 +37,7 @@ export const inner = style({
   gridTemplateAreas: '"logo actions"',
   gridTemplateRows: '56px',
   '@media': {
+    [MOBILE_QUERY]: { paddingLeft: MOBILE_GUTTER, paddingRight: MOBILE_GUTTER },
     // 데스크톱: 한 줄
     '(min-width: 768px)': {
       gridTemplateColumns: '1fr auto 1fr',
@@ -54,7 +54,7 @@ export const logo = style({
   fontWeight: 800,
   fontSize: 24,
   letterSpacing: '-0.03em',
-  color: accent,
+  color: '#000000',
 });
 
 export const nav = style({
@@ -149,7 +149,7 @@ export const menuPanel = style({
   right: 0,
   display: 'flex',
   flexDirection: 'column',
-  padding: `0 ${vars.space.md} ${vars.space.sm}`,
+  padding: `0 ${MOBILE_GUTTER}px ${vars.space.sm}`,
   background: vars.color.surface,
   borderBottom: `1px solid ${vars.color.divider}`,
   '@media': { '(min-width: 768px)': { display: 'none' } },
