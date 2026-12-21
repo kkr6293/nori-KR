@@ -69,7 +69,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 ## 웹 화면
 
-행사 목록(`/events`, `/`는 여기로 이동), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/웹화면.md](docs/웹화면.md), 코드는 `apps/web/src`.
+메인(`/`, 2026-12-21에 다시 만든 배너 + 베스트 축제), 행사 목록(`/events`), 여행지 목록(`/places`), 상세(`/events/[id]`, `/places/[id]`). 구조와 주의점은 [docs/웹화면.md](docs/웹화면.md), 코드는 `apps/web/src`.
 
 - Next.js는 기존 버전과 다르다(`cacheComponents`). 작업 전에 `apps/web/node_modules/next/dist/docs/`를 읽고, 요청 시점 값(`searchParams`, `params`, API 호출)은 `<Suspense>` 안쪽에서 읽는다.
 - GraphQL 쿼리를 바꾸면 API를 띄운 상태에서 `pnpm graphql-codegen`(apps/web)을 실행한다. `src/gql`은 생성물이라 직접 수정하지 않는다.
@@ -80,7 +80,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 ## 서비스 요약
 
 - 카테고리 2개: **여행지**(상시), **행사**(시작·종료일 있음)
-- 행사 목록은 `/events`이고 `/`는 `/events`로 이동한다(2026-12-18, 2026-12-16에 만든 메인 페이지를 없앰. 첫 화면이 행사 목록이던 `docs/기획서.md`와 같아짐).
+- 행사 목록은 `/events`이다. `/`는 2026-12-18에 메인 페이지를 없애고 `/events`로 보냈다가(첫 화면이 행사 목록이던 `docs/기획서.md`와 같아짐), **2026-12-21에 요청으로 메인 페이지를 다시 만들었다**(전체 화면 배너 + 베스트 축제 4개, 예전 구현을 git 기록에서 복원). 기획서의 "첫 화면은 행사 목록"과 달라져 팀 확인이 필요하다.
 - 데이터: TourAPI 단일 소스, 전국, 여행지 유형 12/14. 행사와 여행지는 서로 연결하지 않는다.
 - UI·데이터는 영어를 지원한다.
 - 로그인: Google만 지원, 이메일 가입 없음.
