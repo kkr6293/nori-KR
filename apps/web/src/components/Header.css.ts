@@ -5,9 +5,10 @@ import { MOBILE_GUTTER, MOBILE_QUERY } from '@/styles/layout';
 // 헤더 색은 이 변수로 바꾼다.
 const fg = createVar();
 const fgMuted = createVar();
+// 로고와 현재 탭의 글자색(흰 배경 위에서는 검정, 배너 위에서는 흰색)
+const fgStrong = createVar();
 
 export const header = style({
-  position: 'sticky',
   top: 0,
   left: 0,
   right: 0,
@@ -17,10 +18,25 @@ export const header = style({
   borderBottom: '1px solid transparent',
 });
 
+// 메인(/)에서만: 배너 위에 겹치도록 화면에 고정한다. 그 밖의 화면은 위에 붙는다(sticky).
+export const fixedPosition = style({ position: 'fixed' });
+export const stickyPosition = style({ position: 'sticky' });
+
+// 메인 배너 위: 투명 배경에 흰 글자
+export const overlay = style({
+  vars: {
+    [fg]: '#ffffff',
+    [fgMuted]: 'rgba(255, 255, 255, 0.85)',
+    [fgStrong]: '#ffffff',
+  },
+  background: 'transparent',
+});
+
 export const solid = style({
   vars: {
     [fg]: vars.color.text,
     [fgMuted]: vars.color.textMuted,
+    [fgStrong]: '#000000',
   },
   background: vars.color.surface,
   borderBottomColor: vars.color.divider,
@@ -54,7 +70,7 @@ export const logo = style({
   fontWeight: 800,
   fontSize: 24,
   letterSpacing: '-0.03em',
-  color: '#000000',
+  color: fgStrong,
 });
 
 export const nav = style({
@@ -97,7 +113,7 @@ export const tab = style({
   selectors: {
     '&[aria-current="page"]': {
       fontWeight: 700,
-      color: '#000000',
+      color: fgStrong,
       opacity: 1,
     },
     // 아직 화면이 없는 카테고리
