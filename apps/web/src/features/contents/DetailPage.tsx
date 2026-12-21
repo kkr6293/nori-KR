@@ -118,7 +118,9 @@ async function DetailContent({ category, params }: Props) {
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           </div>
 
-          <dl className={styles.info}>
+          <dl
+            className={`${styles.info} ${hasSourceText ? '' : styles.infoNoNote}`}
+          >
             {dates && (
               <>
                 <dt className={styles.label}>Dates</dt>
@@ -192,7 +194,9 @@ async function DetailContent({ category, params }: Props) {
                     <summary className={styles.originalSummary}>
                       View original (Korean)
                     </summary>
-                    <p className={styles.text}>{content.overviewKo}</p>
+                    <p className={`${styles.text} ${styles.originalText}`}>
+                      {content.overviewKo}
+                    </p>
                   </details>
                 </>
               )}

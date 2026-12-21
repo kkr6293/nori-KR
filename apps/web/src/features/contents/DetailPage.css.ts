@@ -123,9 +123,15 @@ export const info = style({
   display: 'grid',
   gridTemplateColumns: '88px 1fr',
   margin: `${vars.space.lg} 0 0`,
-  padding: `${vars.space.md} 0`,
+  // 위아래 선과 글자 사이를 각각 10px 더 띄운다(2026-12-18).
+  padding: `calc(${vars.space.md} + 10px) 0 ${vars.space.md}`,
   borderTop: `1px solid ${vars.color.divider}`,
   rowGap: 14,
+});
+
+// 아래 안내 문구가 없을 때는 정보 목록 바로 아래 선과의 간격을 직접 늘린다.
+export const infoNoNote = style({
+  paddingBottom: `calc(${vars.space.md} + 10px)`,
 });
 
 export const label = style({
@@ -150,7 +156,7 @@ export const websiteLink = style({
 
 export const note = style({
   margin: `-${vars.space.xs} 0 0`,
-  paddingBottom: vars.space.md,
+  paddingBottom: `calc(${vars.space.md} + 10px)`,
   fontSize: 13,
   color: vars.color.textMuted,
 });
@@ -161,7 +167,11 @@ export const translationNote = style({
   color: vars.color.textMuted,
 });
 
-export const original = style({ marginTop: vars.space.sm });
+// 번역 안내 문구와 원문 보기 사이에 30px 여백
+export const original = style({ marginTop: 30 });
+
+// 펼친 원문은 "View original" 링크와 15px 떨어져 나온다.
+export const originalText = style({ marginTop: 15 });
 
 export const originalSummary = style({
   cursor: 'pointer',
