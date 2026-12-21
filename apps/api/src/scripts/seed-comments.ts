@@ -36,6 +36,30 @@ const DEMO_USERS = [
     displayName: 'Sofia Rossi',
     pictureUrl: avatar('sofia'),
   },
+  {
+    googleId: 'seed-google-emma',
+    email: 'emma@example.com',
+    displayName: 'Emma Clarke',
+    pictureUrl: avatar('emma'),
+  },
+  {
+    googleId: 'seed-google-kenji',
+    email: 'kenji@example.com',
+    displayName: 'Kenji Tanaka',
+    pictureUrl: avatar('kenji'),
+  },
+  {
+    googleId: 'seed-google-priya',
+    email: 'priya@example.com',
+    displayName: 'Priya Nair',
+    pictureUrl: avatar('priya'),
+  },
+  {
+    googleId: 'seed-google-daniel',
+    email: 'daniel@example.com',
+    displayName: 'Daniel Brown',
+    pictureUrl: avatar('daniel'),
+  },
 ] as const;
 
 // [콘텐츠 ID, 작성자 googleId, 며칠 전, 내용]
@@ -171,6 +195,72 @@ for (const [contentId, googleId, daysAgo, body] of COMMENTS) {
     updatedAt: createdAt,
   });
   added += 1;
+}
+
+// 목록 첫 화면의 카드마다 댓글을 같은 개수(기본 9개)로 채운다.
+// 대상 콘텐츠 ID를 COMMENT_TARGET_IDS(쉼표로 구분)로 주면 실행한다. 이미 있는 댓글 수를 세어 모자란 만큼만 넣는다.
+// 예: COMMENT_TARGET_IDS=16138,15582 COMMENTS_PER_CARD=9 pnpm --filter api db:seed:comments
+const GENERIC_COMMENTS = [
+  'Went on a weekday afternoon and it was not crowded at all. Really enjoyed it.',
+  'Easy to get to by subway, and the signs in English helped a lot.',
+  'Great for photos! The light was beautiful in the late afternoon.',
+  'I came with my parents and they loved it. Plenty of places to sit and rest.',
+  'Worth the trip. I would plan about an hour or two here.',
+  'The staff were friendly and tried their best to help in English.',
+  'Check the official page before you go because the schedule can change.',
+  'Free to enter, which was a nice surprise. Bring a jacket if you go in the evening.',
+  'Perfect stop between other sights nearby. Combine it with a nice lunch around here.',
+  'A little busy on the weekend, so I recommend going earlier in the day.',
+  'Loved the atmosphere, very different from what I expected as a first time visitor.',
+  'We stayed longer than planned. Would happily come back next season.',
+  'Good for families. My kids had a great time and so did we.',
+  'Nice local vibe and lots of food stalls close by. Try the street snacks!',
+  'Took the bus from the station and it was straightforward. Pretty views on the way.',
+  'Not much English information on site, but it was still easy to enjoy.',
+];
+const PER_CARD = Number(process.env.COMMENTS_PER_CARD ?? 9);
+const targetIds = (process.env.COMMENT_TARGET_IDS ?? '')
+  .split(',')
+  .map((v) => Number(v.trim()))
+  .filter((n) => Number.isInteger(n) && n > 0);
+const allUserIds = DEMO_USERS.map((u) => userIds.get(u.googleId)!);
+
+let topped = 0;
+for (const [cardIndex, contentId] of targetIds.entries()) {
+  const content = await db.orm.public.Content.first({ id: contentId });
+  if (!content) continue;
+  const { total } = await db.orm.public.Comment.where({ contentId }).aggregate(
+    (a) => ({ total: a.count() }),
+  );
+  for (let i = total; i < PER_CARD; i += 1) {
+    // 카드마다 문구와 작성자 순서가 달라지게 돌린다.
+    const body =
+      GENERIC_COMMENTS[(cardIndex * 5 + i * 3) % GENERIC_COMMENTS.length]!;
+    const userId = allUserIds[(cardIndex + i * 3) % allUserIds.length]!;
+    const sameExists = await db.orm.public.Comment.where((c) =>
+      c.contentId.eq(contentId),
+    )
+      .where((c) => c.body.eq(body))
+      .first();
+    if (sameExists) continue;
+    const createdAt = new Date(
+      Date.now() - (1 + ((cardIndex + i * 2) % 14)) * DAY - i * 3_600_000,
+    );
+    await db.orm.public.Comment.create({
+      contentId,
+      userId,
+      body,
+      createdAt,
+      updatedAt: createdAt,
+    });
+    topped += 1;
+  }
+}
+if (targetIds.length > 0) {
+  // eslint-disable-next-line no-console
+  console.log(
+    `카드별 댓글 채우기: ${targetIds.length}개 카드, 추가 ${topped}건`,
+  );
 }
 
 // eslint-disable-next-line no-console

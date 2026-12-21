@@ -59,7 +59,7 @@ GraphQL `contents`(목록·검색·더 보기)와 `content`(상세). 규칙과 �
 
 상세 댓글(조회·작성·삭제)과 Google 로그인(토큰 방식)은 구현됐다. 규칙은 [docs/조회API.md](docs/조회API.md)의 "댓글"·"로그인" 절. 실제 Google 로그인(동의 화면 → 상세 복귀 → 댓글 작성)은 로컬에서 확인했다(2026-12-18, 테스트 상태 클라이언트라 등록한 테스트 사용자만 로그인된다). 배포 주소의 리디렉션 URI와 앱 게시 상태는 배포 때 정한다.
 
-- 시연용 댓글은 `pnpm --filter api db:seed:comments`로 넣는다(기존 데이터를 지우지 않고 가짜 회원 4명과 댓글 15건을 추가, 여러 번 실행해도 중복 없음). 전체 초기화인 `db:seed`와 다르다.
+- 시연용 댓글은 `pnpm --filter api db:seed:comments`로 넣는다(기존 데이터를 지우지 않고 가짜 회원 8명과 기본 댓글 15건을 추가, 여러 번 실행해도 중복 없음). `COMMENT_TARGET_IDS=id,id,… COMMENTS_PER_CARD=9`를 함께 주면 그 콘텐츠들을 카드마다 댓글 9개가 되도록 모자란 만큼만 채운다(2026-12-21, 목록 첫 화면 행사 12개에 적용). 전체 초기화인 `db:seed`와 다르다.
 - 삭제는 작성자 본인 또는 관리자만. **수정은 작성자 본인만**(관리자도 남의 댓글은 못 고침, 2026-12-18 추가, Notion 5번 카드의 확정 규칙). 수정한 댓글에는 "(edited)"가 붙는다. 내용이 그대로면 수정으로 치지 않는다.
 - 로그인: 전용 화면 `/login`(왼쪽 사진, 오른쪽 Google 버튼) → 웹이 Google 동의 화면 → 콜백에서 API `loginWithGoogle`로 토큰을 받아 httpOnly 쿠키(`nori_token`)에 저장하고, API 요청에 `Authorization: Bearer`로 보낸다. 코드는 API `apps/api/src/auth`, 웹 `app/auth/google`·`proxy.ts`·`lib/viewer.ts`·`features/auth`.
 - AUTH-04(로그인 근처 공개 정보 안내)는 현재 화면에 없다. 1차에서 넣을지 팀 확인 전까지 보류(2026-12-18). 문구는 `features/auth/public-notice.ts`에 남겨 두었다.
