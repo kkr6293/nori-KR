@@ -86,16 +86,20 @@ export const tab = style({
   whiteSpace: 'nowrap',
   // 모바일은 영문 카테고리 5개가 한 줄에 다 보이도록 글자와 간격을 줄인다.
   padding: `0 ${vars.space.xs}`,
-  fontWeight: 600,
+  fontWeight: 300,
   fontSize: 14,
-  // 모든 카테고리를 같은 연한 색으로 보여 준다. 현재 탭은 글자를 굵게만 한다.
+  // 카테고리는 아주 얇은 연한 글씨, 현재 탭은 검정에 굵게(2026-12-18).
   color: fgMuted,
   opacity: 0.7,
   '@media': {
     '(min-width: 768px)': { padding: `0 ${vars.space.md}`, fontSize: 16 },
   },
   selectors: {
-    '&[aria-current="page"]': { fontWeight: 700 },
+    '&[aria-current="page"]': {
+      fontWeight: 700,
+      color: '#000000',
+      opacity: 1,
+    },
     // 아직 화면이 없는 카테고리
     '&[aria-disabled="true"]': { cursor: 'default' },
   },
