@@ -111,7 +111,10 @@ export function MobileFilters(props: Props) {
     if (to) params.set('to', to);
     const qs = params.toString();
     close();
-    router.push(qs ? `${props.basePath}?${qs}` : props.basePath);
+    // 필터를 바꿔도 보고 있던 스크롤 위치를 유지한다.
+    router.push(qs ? `${props.basePath}?${qs}` : props.basePath, {
+      scroll: false,
+    });
   };
 
   const toggleRegion = (value: string) =>
@@ -157,6 +160,7 @@ export function MobileFilters(props: Props) {
         {/* 검색어·상태·지역·기간을 모두 비운 처음 목록으로 돌아간다. */}
         <Link
           href={props.basePath}
+          scroll={false}
           className={styles.reset}
           aria-label="Reset filters"
           aria-disabled={!hasActiveFilters}

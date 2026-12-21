@@ -118,6 +118,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
   const regionItems = REGION_OPTIONS.map((r) => (
     <li key={r.key}>
       <Link
+        scroll={false}
         href={hrefWith(basePath, { ...filters, regions: toggleRegion(r.key) })}
         className={filterStyles.option}
         aria-current={regions.includes(r.key)}
@@ -130,10 +131,12 @@ async function ListContent({ category, basePath, searchParams }: Props) {
     </li>
   ));
 
+  const summaryText = `${page.totalCount} ${page.totalCount === 1 ? 'result' : 'results'}${q ? ` for “${q}”` : ''}`;
+
   return (
     <>
       <FilterLayout
-        summary={`${page.totalCount} ${page.totalCount === 1 ? 'result' : 'results'}${q ? ` for “${q}”` : ''}`}
+        summary={summaryText}
         search={
           // 일반 GET 폼이라 주소(?q=)로 이동한다. 다른 필터는 그대로 유지한다.
           <search className={filterStyles.searchWrap}>
@@ -195,8 +198,11 @@ async function ListContent({ category, basePath, searchParams }: Props) {
         filters={
           <>
             <div className={filterStyles.panelHead}>
+              {/* PC에서는 결과 수가 초기화 버튼과 같은 줄(필터 바로 위)에 놓인다. */}
+              <p className={filterStyles.panelSummary}>{summaryText}</p>
               {/* 검색어·상태·지역·기간을 모두 비운 처음 목록으로 돌아간다. */}
               <Link
+                scroll={false}
                 href={basePath}
                 className={filterStyles.resetButton}
                 aria-label="Reset filters"
@@ -215,6 +221,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                   {STATUS_FILTERS.map((f) => (
                     <li key={f.label}>
                       <Link
+                        scroll={false}
                         href={hrefWith(basePath, {
                           ...filters,
                           status: f.value,
@@ -251,6 +258,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                     const active = from === p.from && to === p.to;
                     return (
                       <Link
+                        scroll={false}
                         key={p.key}
                         href={hrefWith(basePath, {
                           ...filters,
@@ -302,6 +310,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                     </button>
                     {(from || to) && (
                       <Link
+                        scroll={false}
                         href={hrefWith(basePath, {
                           ...filters,
                           from: undefined,

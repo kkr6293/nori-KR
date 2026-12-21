@@ -12,7 +12,8 @@ type Props = {
   children: ReactNode;
 };
 
-// 왼쪽 필터 패널 + 오른쪽 목록. 위 줄에 결과 수(왼쪽)와 검색창(오른쪽)이 있다.
+// 왼쪽 필터 패널 + 오른쪽 목록. 위 줄에 검색창(오른쪽)이 있고, 결과 수는 PC에서 필터 패널 맨 위
+// (초기화 버튼과 같은 줄), 좁은 화면과 패널이 없을 때는 위 줄 왼쪽에 놓는다.
 export function FilterLayout({
   filters,
   summary,
@@ -25,7 +26,9 @@ export function FilterLayout({
   return (
     <>
       <div className={styles.toolbar}>
-        <p className={styles.summary}>{summary}</p>
+        <p className={hasFilters ? styles.summaryNarrow : styles.summary}>
+          {summary}
+        </p>
         {search}
       </div>
 

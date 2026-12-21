@@ -16,6 +16,12 @@ export const summary = style({
   color: vars.color.textMuted,
 });
 
+// 패널이 있는 목록: PC(900px 이상)에서는 결과 수가 패널 맨 위로 옮겨 가므로 위 줄에서는 숨긴다.
+export const summaryNarrow = style([
+  summary,
+  { '@media': { '(min-width: 900px)': { display: 'none' } } },
+]);
+
 export const noPanel = style({ display: 'block' });
 
 export const withPanel = style({
@@ -57,8 +63,17 @@ export const panel = style({
 // 패널 맨 위 오른쪽에 놓는 필터 초기화 버튼(얇은 화살표 아이콘)
 export const panelHead = style({
   display: 'flex',
-  justifyContent: 'flex-end',
+  alignItems: 'center',
+  justifyContent: 'space-between',
   marginBottom: -4,
+});
+
+// PC에서 초기화 버튼과 같은 줄 왼쪽에 보이는 결과 수
+export const panelSummary = style({
+  margin: 0,
+  fontSize: 13,
+  fontWeight: 500,
+  color: vars.color.textMuted,
 });
 
 export const resetButton = style({
@@ -279,7 +294,11 @@ export const optionCount = style({
 });
 
 // 목록 위 줄 오른쪽 끝 검색창 (입력칸 + 돋보기 버튼)
-export const searchWrap = style({ width: 260, maxWidth: '55%' });
+export const searchWrap = style({
+  width: 260,
+  maxWidth: '55%',
+  marginLeft: 'auto',
+});
 
 export const searchForm = style({
   display: 'flex',
