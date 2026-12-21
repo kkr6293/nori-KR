@@ -32,7 +32,8 @@ export const textarea = style({
   resize: 'vertical',
   selectors: {
     '&::placeholder': { color: vars.color.textMuted },
-    '&:focus': { borderColor: vars.color.focus, outline: 'none' },
+    // 입력 중(포커스)에는 검정 테두리. 수정 입력칸도 같은 스타일을 쓴다.
+    '&:focus': { borderColor: '#000000', outline: 'none' },
     '&:read-only': { cursor: 'pointer' },
     '&:disabled': { opacity: 0.7 },
   },
@@ -47,7 +48,11 @@ export const formFooter = style({
 
 export const hint = style({ fontSize: 14, color: vars.color.textMuted });
 
-export const submit = buttonPrimary;
+// Post·Save 버튼: 검정 바탕에 흰 글씨(비활성일 때는 공통 버튼처럼 흐려진다)
+export const submit = style([
+  buttonPrimary,
+  { background: '#000000', color: '#ffffff' },
+]);
 
 export const error = style({ color: vars.color.danger, fontSize: 14 });
 
@@ -58,17 +63,26 @@ export const list = style({
   padding: 0,
   display: 'grid',
   gridTemplateColumns: '1fr',
-  columnGap: 48,
-  borderTop: `1px solid ${vars.color.divider}`,
-  '@media': { '(min-width: 768px)': { gridTemplateColumns: '1fr 1fr' } },
+  gap: vars.space.md,
+  // 모바일 1열 → 태블릿 2열 → PC(900px 이상) 3열
+  '@media': {
+    '(min-width: 600px)': {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: vars.space.lg,
+    },
+    '(min-width: 900px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
+  },
 });
 
+// 댓글 하나는 둥근 선 테두리 박스
 export const item = style({
   display: 'flex',
   flexDirection: 'column',
   minWidth: 0,
-  padding: `${vars.space.lg} 0 ${vars.space.md}`,
-  borderBottom: `1px solid ${vars.color.divider}`,
+  padding: vars.space.lg,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: 20,
+  background: vars.color.surface,
 });
 
 // 이름은 왼쪽, 더 보기(…) 메뉴는 오른쪽 끝
