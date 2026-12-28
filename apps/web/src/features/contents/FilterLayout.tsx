@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { getT } from '@/lib/i18n/server';
 import * as styles from './FilterLayout.css';
 
 type Props = {
@@ -14,13 +15,14 @@ type Props = {
 
 // 왼쪽 필터 패널 + 오른쪽 목록. 위 줄에 검색창(오른쪽)이 있고, 결과 수는 PC에서 필터 패널 맨 위
 // (초기화 버튼과 같은 줄), 좁은 화면과 패널이 없을 때는 위 줄 왼쪽에 놓는다.
-export function FilterLayout({
+export async function FilterLayout({
   filters,
   summary,
   search,
   mobileFilters,
   children,
 }: Props) {
+  const t = await getT();
   const hasFilters = filters !== null;
 
   return (
@@ -34,7 +36,7 @@ export function FilterLayout({
 
       <div className={hasFilters ? styles.withPanel : styles.noPanel}>
         {hasFilters && (
-          <aside className={styles.panel} aria-label="Filters">
+          <aside className={styles.panel} aria-label={t('필터')}>
             {filters}
           </aside>
         )}

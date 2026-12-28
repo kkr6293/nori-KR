@@ -1,4 +1,4 @@
-import { style, styleVariants } from '@vanilla-extract/css';
+import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
 // 테두리가 있는 카드. 위는 이미지(배지가 올라감), 아래는 글 영역으로 나뉜다.
@@ -125,4 +125,25 @@ export const meta = style({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+});
+
+export const titleOneLine = style([
+  title,
+  { display: 'block', whiteSpace: 'nowrap', textOverflow: 'ellipsis' },
+]);
+
+// 카드 맨 아래 줄: 왼쪽 거리, 오른쪽 지역 배지
+export const distanceRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: vars.space.sm,
+  marginTop: 'auto',
+});
+
+export const distance = style({ fontSize: 14, fontWeight: 700 });
+
+globalStyle(`${distanceRow} > ${regionBadge}`, {
+  marginTop: 0,
+  marginLeft: 'auto',
 });

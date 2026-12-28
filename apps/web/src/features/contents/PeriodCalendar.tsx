@@ -1,23 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n/client';
+import { formatMonth } from './format';
 import * as styles from './PeriodCalendar.css';
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MONTH_COUNT = 18;
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -37,6 +25,7 @@ type Props = {
 // 기간 선택 달력: 첫 번째로 누른 날이 시작일, 두 번째로 누른 날이 종료일이다.
 // 종료일이 시작일보다 앞이면 새 시작일로 다시 잡고, 같은 날을 두 번 누르면 하루만 고른다.
 export function PeriodCalendar({ from, to, onChange }: Props) {
+  const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
 
@@ -77,7 +66,7 @@ export function PeriodCalendar({ from, to, onChange }: Props) {
             key={w}
             className={i === 0 ? styles.sun : i === 6 ? styles.sat : undefined}
           >
-            {w}
+            {t(w)}
           </span>
         ))}
       </div>
@@ -94,7 +83,7 @@ export function PeriodCalendar({ from, to, onChange }: Props) {
               className={styles.month}
             >
               <h3 className={styles.monthTitle}>
-                {MONTHS[m]} {y}
+                {formatMonth(y, m + 1, t.lang)}
               </h3>
               <div className={styles.grid}>
                 {Array.from({ length: lead }, (_, i) => (
@@ -124,17 +113,17 @@ export function PeriodCalendar({ from, to, onChange }: Props) {
                         type="button"
                         className={`${styles.day} ${selected ? styles.daySelected : tone} ${day === todayIso && !selected ? styles.dayToday : ''}`}
                         aria-pressed={selected}
-                        aria-label={`${MONTHS[m]} ${i + 1}, ${y}`}
+                        aria-label={formatMonth(y, m + 1, t.lang, i + 1)}
                         onClick={() => pick(day)}
                       >
                         {i + 1}
                         {isStart && (
                           <span className={styles.tag}>
-                            {range || !to ? 'Start' : ''}
+                            {range || !to ? t('시작#start') : ''}
                           </span>
                         )}
                         {isEnd && range && (
-                          <span className={styles.tag}>End</span>
+                          <span className={styles.tag}>{t('종료#end')}</span>
                         )}
                       </button>
                     </div>

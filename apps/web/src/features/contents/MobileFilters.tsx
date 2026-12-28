@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ResetIcon } from '@/components/icons';
+import { useT } from '@/lib/i18n/client';
 import * as styles from './MobileFilters.css';
 import { dotted, PeriodCalendar } from './PeriodCalendar';
 import { kstToday, quickPeriods } from './quick-periods';
@@ -26,9 +27,9 @@ type Props = {
 };
 
 const TITLES: Record<Kind, string> = {
-  status: 'Status',
-  region: 'Region',
-  period: 'Period',
+  status: '상태',
+  region: '지역',
+  period: '기간',
 };
 
 // 기간 선택창 위의 빠른 기간 칩. 누르면 달력에 그 기간이 선택된다.
@@ -41,6 +42,7 @@ function QuickChips({
   to: string;
   onPick: (from: string, to: string) => void;
 }) {
+  const t = useT();
   const [today] = useState(() => kstToday());
   return (
     <div className={styles.quickRow}>
@@ -54,7 +56,7 @@ function QuickChips({
             aria-pressed={active}
             onClick={() => onPick(p.from, p.to)}
           >
-            {p.label}
+            {t(p.label)}
           </button>
         );
       })}
@@ -65,6 +67,7 @@ function QuickChips({
 // 모바일 필터: 목록 위에 둥근 칩을 가로로 늘어놓고, 누르면 아래에서 선택창이 올라온다.
 // 선택창에서 고른 뒤 "Apply"를 누르면 주소(?status=&region=&from=&to=)로 이동한다.
 export function MobileFilters(props: Props) {
+  const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState<Kind | null>(null);
   const [status, setStatus] = useState(props.status);
@@ -151,7 +154,7 @@ export function MobileFilters(props: Props) {
               className={`${styles.chip} ${active ? styles.chipActive : ''}`}
               onClick={() => openSheet(kind)}
             >
-              {TITLES[kind]}
+              {t(TITLES[kind])}
               {active > 0 && ` (${active})`}
               <span className={styles.chevron} aria-hidden />
             </button>
@@ -162,7 +165,7 @@ export function MobileFilters(props: Props) {
           href={props.basePath}
           scroll={false}
           className={styles.reset}
-          aria-label="Reset filters"
+          aria-label={t('필터 초기화')}
           aria-disabled={!hasActiveFilters}
           tabIndex={hasActiveFilters ? undefined : -1}
         >
@@ -176,19 +179,17 @@ export function MobileFilters(props: Props) {
           <dialog
             open
             className={`${styles.sheet} ${open === 'period' ? styles.sheetTall : ''}`}
-            aria-label={`Filter by ${TITLES[open]}`}
+            aria-label={t(`${TITLES[open]} 선택`)}
           >
             <div className={styles.sheetHead}>
               <h2 className={styles.sheetTitle}>
-                {open === 'period'
-                  ? 'Select dates'
-                  : `Filter by ${TITLES[open]}`}
+                {open === 'period' ? t('날짜 선택') : t(`${TITLES[open]} 선택`)}
               </h2>
               <button
                 type="button"
                 className={styles.close}
                 onClick={close}
-                aria-label="Close"
+                aria-label={t('닫기')}
               >
                 ×
               </button>
@@ -234,23 +235,23 @@ export function MobileFilters(props: Props) {
               <>
                 <p className={styles.range}>
                   {from
-                    ? `${dotted(from)} ~ ${to ? dotted(to) : 'Select end date'}`
-                    : 'Select start and end dates'}
+                    ? `${dotted(from)} ~ ${to ? dotted(to) : t('종료일 선택')}`
+                    : t('시작일과 종료일을 선택하세요')}
                 </p>
                 <QuickChips
                   from={from}
                   to={to}
-                  onPick={(f, t) => {
-                    setFrom(f);
-                    setTo(t);
+                  onPick={(start, end) => {
+                    setFrom(start);
+                    setTo(end);
                   }}
                 />
                 <PeriodCalendar
                   from={from}
                   to={to}
-                  onChange={(f, t) => {
-                    setFrom(f);
-                    setTo(t);
+                  onChange={(start, end) => {
+                    setFrom(start);
+                    setTo(end);
                   }}
                 />
                 <div className={styles.footer}>
@@ -263,7 +264,7 @@ export function MobileFilters(props: Props) {
                       setTo('');
                     }}
                   >
-                    <ResetIcon /> Reset
+                    <ResetIcon /> {t('초기화')}
                   </button>
                   <button
                     type="button"
@@ -271,7 +272,7 @@ export function MobileFilters(props: Props) {
                     disabled={!changed}
                     onClick={apply}
                   >
-                    Apply
+                    {t('적용')}
                   </button>
                 </div>
               </>
@@ -284,7 +285,7 @@ export function MobileFilters(props: Props) {
                 disabled={!changed}
                 onClick={apply}
               >
-                Apply
+                {t('적용')}
               </button>
             )}
           </dialog>

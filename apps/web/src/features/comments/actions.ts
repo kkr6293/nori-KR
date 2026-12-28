@@ -21,7 +21,7 @@ export async function loadMoreComments(
   offset: number,
 ): Promise<Result<Awaited<ReturnType<typeof fetchComments>>>> {
   if (!isId(contentId) || !Number.isInteger(offset) || offset < 0) {
-    return { ok: false, error: 'Invalid request.' };
+    return { ok: false, error: '잘못된 요청입니다.' };
   }
   try {
     return { ok: true, data: await fetchComments(contentId, offset) };
@@ -35,10 +35,10 @@ export async function submitComment(
   body: string,
 ): Promise<Result<Awaited<ReturnType<typeof createComment>>>> {
   if (!isId(contentId) || typeof body !== 'string') {
-    return { ok: false, error: 'Invalid request.' };
+    return { ok: false, error: '잘못된 요청입니다.' };
   }
   if (!(await fetchMe()))
-    return { ok: false, error: 'Please log in to comment.' };
+    return { ok: false, error: '댓글을 쓰려면 로그인해 주세요.' };
   try {
     return { ok: true, data: await createComment(contentId, body) };
   } catch (e) {
@@ -51,7 +51,7 @@ export async function editComment(
   body: string,
 ): Promise<Result<Awaited<ReturnType<typeof updateComment>>>> {
   if (!isId(id) || typeof body !== 'string') {
-    return { ok: false, error: 'Invalid request.' };
+    return { ok: false, error: '잘못된 요청입니다.' };
   }
   try {
     return { ok: true, data: await updateComment(id, body) };
@@ -61,7 +61,7 @@ export async function editComment(
 }
 
 export async function removeComment(id: number): Promise<Result<null>> {
-  if (!isId(id)) return { ok: false, error: 'Invalid request.' };
+  if (!isId(id)) return { ok: false, error: '잘못된 요청입니다.' };
   try {
     await deleteComment(id);
     return { ok: true, data: null };

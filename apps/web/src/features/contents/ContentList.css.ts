@@ -53,3 +53,8 @@ export const empty = style({
   color: vars.color.textMuted,
   padding: `${vars.space.xl} 0`,
 });
+
+export const item = style({ position: 'relative' });
+
+// 행 오른쪽 사진의 오른쪽 위(행의 위 여백 40 + 8)
+export const itemHeart = style({ top: 48, right: 8 });

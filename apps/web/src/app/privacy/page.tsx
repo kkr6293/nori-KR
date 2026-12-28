@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { STAMP_LOCATION_CHECK } from '@/features/stamps/config';
 import * as styles from './page.css';
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>Privacy Policy</h1>
-      <p className={styles.updated}>Last updated: December 18, 2026</p>
+      <p className={styles.updated}>Last updated: December 23, 2026</p>
 
       <p>
         Nori is a guide to festivals, events and places in Korea. You can browse
@@ -30,6 +31,14 @@ export default function PrivacyPage() {
       <p>
         We never see your Google password. We do not collect any other personal
         information, and visitors who do not sign in are not identified.
+      </p>
+
+      <h2 className={styles.heading}>Visit stamps</h2>
+      <p>
+        {STAMP_LOCATION_CHECK &&
+          'If you press the stamp button on a place, your browser asks for your current location. We use it once to check that you are within 500 m of the place. We do not store or log your coordinates. '}
+        If you collect a stamp, we keep only which place it is for and when you
+        got it. Stamps are deleted together with your account.
       </p>
 
       <h2 className={styles.heading}>What other people can see</h2>

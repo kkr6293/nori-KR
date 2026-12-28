@@ -1,10 +1,12 @@
 import { fetchMe } from '@/features/auth/api';
+import { getT } from '@/lib/i18n/server';
 import { fetchComments } from './api';
 import { CommentList } from './CommentList';
 import * as styles from './CommentSection.css';
 
 // 상세 페이지의 댓글 영역. 첫 페이지는 서버에서 받아 오고 이후 동작은 클라이언트에서 처리한다.
 export async function CommentSection({ contentId }: { contentId: number }) {
+  const t = await getT();
   let page;
   try {
     page = await fetchComments(contentId);
@@ -12,7 +14,7 @@ export async function CommentSection({ contentId }: { contentId: number }) {
     return (
       <section className={styles.section}>
         <p className={styles.empty} role="alert">
-          Could not load comments. Please try again in a moment.
+          {t('댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')}
         </p>
       </section>
     );

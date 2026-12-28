@@ -6,7 +6,7 @@ import { REGION_OPTIONS } from './format';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const CATEGORIES: ContentCategory[] = ['EVENT', 'PLACE'];
+const CATEGORIES: ContentCategory[] = ['EVENT', 'PLACE', 'FOOD'];
 const STATUSES: EventStatus[] = ['UPCOMING', 'ONGOING', 'ENDED'];
 
 // "더 보기" 요청. Server Action은 누구나 호출할 수 있으므로 입력값을 다시 검증한다.

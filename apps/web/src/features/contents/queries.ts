@@ -106,3 +106,43 @@ export const RegionCountsDocument = graphql(`
     }
   }
 `);
+
+// 상세의 "주변 갈 만한 곳": 가까운 여행지와 거리
+export const NearbyContentsDocument = graphql(`
+  query NearbyContents($id: Int!) {
+    nearbyContents(id: $id, limit: 12) {
+      distanceKm
+      content {
+        id
+        category
+        titleKo
+        titleEn
+        regionKo
+        regionEn
+        addressKo
+        addressEn
+        imageUrl
+        startDate
+        endDate
+        status
+      }
+    }
+  }
+`);
+
+// 메인의 지역 지도에 찍을 진행 중인 행사의 위치
+export const OngoingEventSpotsDocument = graphql(`
+  query OngoingEventSpots($limit: Int, $offset: Int) {
+    contents(category: EVENT, status: ONGOING, limit: $limit, offset: $offset) {
+      hasMore
+      items {
+        id
+        titleKo
+        titleEn
+        regionKo
+        latitude
+        longitude
+      }
+    }
+  }
+`);

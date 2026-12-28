@@ -1,6 +1,8 @@
+import { contentPath } from '@/lib/content-path';
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import type { ContentCategory } from '@/gql/graphql';
+import { createT, type Lang } from '@/lib/i18n/core';
 import { fetchContent } from './api';
 import { pickText } from './format';
 
@@ -21,12 +23,13 @@ export function toDescription(text: string | null | undefined): string | null {
 export async function contentMetadata(
   category: ContentCategory,
   rawId: string,
+  lang: Lang,
 ): Promise<Metadata> {
   'use cache';
   cacheLife('minutes');
 
   const hidden: Metadata = {
-    title: 'Not available',
+    title: createT(lang)('제공되지 않음'),
     robots: { index: false, follow: false },
   };
   if (!/^\d{1,9}$/.test(rawId)) return hidden;
@@ -39,12 +42,12 @@ export async function contentMetadata(
   }
   if (!content || content.category !== category) return hidden;
 
-  const title = pickText(content.titleEn, content.titleKo) ?? 'Nori';
+  const title = pickText(content.titleEn, content.titleKo, lang) ?? 'Nori';
   const description =
-    toDescription(pickText(content.overviewEn, content.overviewKo)) ??
+    toDescription(pickText(content.overviewEn, content.overviewKo, lang)) ??
     undefined;
   const images = content.imageUrl ? [content.imageUrl] : undefined;
-  const path = `/${category === 'EVENT' ? 'events' : 'places'}/${content.id}`;
+  const path = contentPath(category, content.id);
 
   return {
     title,

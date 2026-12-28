@@ -1,26 +1,48 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '@/styles/tokens.css';
 
-// 모바일은 위(문구)·아래(이미지) 한 열, 900px 이상은 왼쪽 문구·오른쪽 이미지 두 열
+const WIDE = '(min-width: 900px)';
+
+// 가로로 넓은 사진 한 장 위에 문구를 얹는다. 모바일은 아래쪽, 900px 이상은 왼쪽 가운데.
 export const hero = style({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  alignItems: 'center',
-  gap: vars.space.lg,
-  padding: `${vars.space.lg} 0 ${vars.space.xl}`,
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'flex-end',
+  minHeight: 400,
+  margin: `${vars.space.md} 0 ${vars.space.xl}`,
+  overflow: 'hidden',
+  borderRadius: 20,
+  background: '#1b1d22',
+  color: '#fff',
   '@media': {
-    '(min-width: 900px)': {
-      gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)',
-      gap: 64,
-      padding: '56px 0 72px',
+    [WIDE]: {
+      alignItems: 'center',
+      minHeight: 540,
+      margin: `${vars.space.lg} 0 56px`,
+      borderRadius: 28,
+      '::after': {
+        background:
+          'linear-gradient(to right, rgba(12, 14, 20, 0.85) 0%, rgba(12, 14, 20, 0.6) 32%, rgba(12, 14, 20, 0) 62%)',
+      },
     },
+  },
+  // 흰 글자가 눈 위에서도 읽히도록 문구 쪽만 어둡게 한다.
+  '::after': {
+    content: '',
+    position: 'absolute',
+    inset: 0,
+    background:
+      'linear-gradient(to top, rgba(12, 14, 20, 0.88) 0%, rgba(12, 14, 20, 0.68) 45%, rgba(12, 14, 20, 0.05) 85%)',
   },
 });
 
 export const copy = style({
+  position: 'relative',
+  zIndex: 1,
   display: 'flex',
   flexDirection: 'column',
-  '@media': { '(min-width: 900px)': { paddingLeft: 24 } },
+  padding: vars.space.lg,
+  '@media': { [WIDE]: { padding: '56px 64px' } },
 });
 
 export const eyebrow = style({
@@ -28,43 +50,39 @@ export const eyebrow = style({
   fontSize: 16,
   fontWeight: 400,
   letterSpacing: '-0.01em',
-  '@media': { '(min-width: 900px)': { fontSize: 18 } },
+  '@media': { [WIDE]: { fontSize: 18 } },
 });
 
-// 굵기는 보통(400)으로 두고 크기로 위계를 만든다.
+// 굵기는 중간(500)으로 두고 크기로 위계를 만든다.
 export const heading = style({
   margin: '12px 0 0',
   fontSize: 30,
-  fontWeight: 400,
+  fontWeight: 500,
   letterSpacing: '-0.03em',
   lineHeight: 1.35,
-  '@media': { '(min-width: 900px)': { fontSize: 44 } },
+  '@media': { [WIDE]: { fontSize: 44 } },
 });
 
 export const sub = style({
-  margin: '24px 0 0',
+  margin: '16px 0 0',
   maxWidth: 440,
   fontSize: 14,
   fontWeight: 400,
   lineHeight: 1.7,
-  color: vars.color.textMuted,
-  '@media': { '(min-width: 900px)': { fontSize: 15 } },
+  color: 'rgba(255, 255, 255, 0.88)',
+  '@media': { [WIDE]: { margin: '24px 0 0', fontSize: 15 } },
 });
 
-export const media = style({
-  aspectRatio: '16 / 9',
-  overflow: 'hidden',
-  borderRadius: 20,
-  background: vars.color.surfaceMuted,
-  '@media': { '(min-width: 900px)': { borderRadius: 28 } },
-});
-
-// 사진 한가운데(50%, 52%)에 있는 건물을 기준으로 확대한다.
+// 건물이 사진의 오른쪽(약 67%)에 있다. 모바일은 폭이 좁아 건물이 가운데 오도록 맞춘다.
 export const image = style({
+  position: 'absolute',
+  inset: 0,
   display: 'block',
   width: '100%',
   height: '100%',
   objectFit: 'cover',
-  transform: 'scale(1.9)',
-  transformOrigin: '50% 52%',
+  objectPosition: '81% 40%',
+  '@media': {
+    [WIDE]: { objectPosition: '50% 50%' },
+  },
 });

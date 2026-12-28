@@ -3,8 +3,11 @@
 import { useState, useTransition } from 'react';
 import type { ContentCardData } from '@/components/ContentRow';
 import { ContentRow } from '@/components/ContentRow';
+import { useT } from '@/lib/i18n/client';
 import { loadMoreContents } from './actions';
 import * as styles from './ContentList.css';
+import { pickText } from './format';
+import { SaveHeart } from './SaveHeart';
 import * as filterStyles from './FilterLayout.css';
 
 type Props = {
@@ -30,13 +33,14 @@ export function ContentList({
   from,
   to,
 }: Props) {
+  const t = useT();
   const [items, setItems] = useState(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
 
   if (items.length === 0) {
-    return <p className={styles.empty}>No results found.</p>;
+    return <p className={styles.empty}>{t('검색 결과가 없습니다.')}</p>;
   }
 
   const loadMore = () => {
@@ -64,8 +68,14 @@ export function ContentList({
     <>
       <ul className={styles.rows}>
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className={styles.item}>
             <ContentRow item={item} />
+            {/* 버튼은 링크 안에 넣을 수 없어 옆에 두고 사진 위에 겹친다. */}
+            <SaveHeart
+              contentId={item.id}
+              title={pickText(item.titleEn, item.titleKo, t.lang) ?? ''}
+              className={styles.itemHeart}
+            />
           </li>
         ))}
       </ul>
@@ -73,7 +83,7 @@ export function ContentList({
         <div className={styles.footer}>
           {failed && (
             <p className={styles.error} role="alert">
-              Could not load more. Please try again.
+              {t('더 불러오지 못했습니다. 다시 시도해 주세요.')}
             </p>
           )}
           <button
@@ -82,7 +92,7 @@ export function ContentList({
             onClick={loadMore}
             disabled={pending}
           >
-            {pending ? 'Loading…' : 'Show more'}
+            {pending ? t('불러오는 중…') : t('더 보기')}
             <span className={filterStyles.moreArrow} aria-hidden />
           </button>
         </div>

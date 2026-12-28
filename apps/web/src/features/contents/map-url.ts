@@ -8,9 +8,13 @@ export function isKoreanCoordinate(lat: number, lng: number): boolean {
   return lat >= 32 && lat <= 39.5 && lng >= 123.5 && lng <= 132.5;
 }
 
-// 마커를 가운데에 두는 임베드 주소. 영어(hl=en)로 표시하고 확대 수준은 15(동네 단위)다.
-export function embedMapUrl(lat: number, lng: number): string {
-  return `https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=15&hl=en&output=embed`;
+// 마커를 가운데에 두는 임베드 주소. 화면 언어(hl)로 표시하고 확대 수준은 15(동네 단위)다.
+export function embedMapUrl(
+  lat: number,
+  lng: number,
+  lang: 'ko' | 'en',
+): string {
+  return `https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=15&hl=${lang}&output=embed`;
 }
 
 export function googleMapsUrl(lat: number, lng: number): string {

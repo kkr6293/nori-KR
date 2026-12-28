@@ -18,7 +18,9 @@ const QUERY = `
 
 type Result = { contents: { totalCount: number; items: { id: number }[] } };
 
-async function fetchIds(category: 'EVENT' | 'PLACE'): Promise<number[]> {
+async function fetchIds(
+  category: 'EVENT' | 'PLACE' | 'FOOD',
+): Promise<number[]> {
   const first = await graphqlClient.request<Result>(QUERY, {
     category,
     offset: 0,
@@ -50,13 +52,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/events`, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE_URL}/places`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/food`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE_URL}/guide`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.1 },
   ];
 
   try {
-    const [events, places] = await Promise.all([
+    const [events, places, foods] = await Promise.all([
       fetchIds('EVENT'),
       fetchIds('PLACE'),
+      fetchIds('FOOD'),
     ]);
     const detail = (path: string, ids: number[], priority: number) =>
       ids.map((id) => ({
@@ -68,6 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...fixed,
       ...detail('events', events, 0.8),
       ...detail('places', places, 0.6),
+      ...detail('food', foods, 0.5),
     ].slice(0, MAX_URLS);
   } catch {
     return fixed;

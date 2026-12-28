@@ -60,3 +60,20 @@ export const UpdateCommentDocument = graphql(`
     }
   }
 `);
+
+export const RecentCommentsDocument = graphql(`
+  query RecentComments($limit: Int) {
+    recentComments(limit: $limit) {
+      id
+      body
+      contentId
+      contentCategory
+      contentTitleKo
+      contentTitleEn
+      author {
+        displayName
+        pictureUrl
+      }
+    }
+  }
+`);

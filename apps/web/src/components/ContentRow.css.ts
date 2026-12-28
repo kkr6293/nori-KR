@@ -23,7 +23,7 @@ export const text = style({
 export const title = style({
   margin: 0,
   fontSize: 20,
-  fontWeight: 500,
+  fontWeight: 600,
   lineHeight: 1.4,
   letterSpacing: '-0.02em',
   // 한 줄로 보여 주고 넘치면 …으로 줄인다.

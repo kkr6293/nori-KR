@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import type { CommentsQuery } from '@/gql/graphql';
 import { useReturnTo } from '@/features/auth/LoginLink';
+import { useT } from '@/lib/i18n/client';
 import {
   editComment,
   loadMoreComments,
@@ -45,6 +46,7 @@ export function CommentList({
   initialHasMore,
   canPost,
 }: Props) {
+  const t = useT();
   const [items, setItems] = useState(initialItems);
   const [total, setTotal] = useState(initialTotal);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -99,7 +101,7 @@ export function CommentList({
   };
 
   const remove = (id: number) => {
-    if (!window.confirm('Delete this comment?')) return;
+    if (!window.confirm('이 댓글을 삭제할까요?')) return;
     setError(null);
     setDeletingId(id);
     startTransition(async () => {
@@ -123,10 +125,10 @@ export function CommentList({
 
   return (
     <>
-      <h2 className={styles.title}>Comments ({total})</h2>
+      <h2 className={styles.title}>{t('댓글 ({n})', { n: total })}</h2>
 
       {items.length === 0 ? (
-        <p className={styles.empty}>No comments yet.</p>
+        <p className={styles.empty}>{t('아직 댓글이 없습니다.')}</p>
       ) : (
         <ul className={styles.list}>
           {items.map((comment) => (
@@ -146,7 +148,7 @@ export function CommentList({
                     <details className={styles.menu}>
                       <summary
                         className={styles.menuButton}
-                        aria-label="Comment options"
+                        aria-label={t('댓글 옵션')}
                       >
                         <svg
                           width="18"
@@ -166,7 +168,7 @@ export function CommentList({
                             className={styles.editButton}
                             onClick={() => startEdit(comment)}
                           >
-                            Edit
+                            {t('수정')}
                           </button>
                         )}
                         {comment.canDelete && (
@@ -176,7 +178,7 @@ export function CommentList({
                             onClick={() => remove(comment.id)}
                             disabled={pending && deletingId === comment.id}
                           >
-                            Delete
+                            {t('삭제')}
                           </button>
                         )}
                       </div>
@@ -190,7 +192,7 @@ export function CommentList({
                     value={editDraft}
                     onChange={(e) => setEditDraft(e.target.value)}
                     maxLength={MAX_LENGTH}
-                    aria-label="Edit your comment"
+                    aria-label={t('내 댓글 수정')}
                     disabled={pending}
                     // oxlint-disable-next-line jsx-a11y/no-autofocus -- 수정을 시작한 직후 바로 입력할 수 있게 한다.
                     autoFocus
@@ -206,7 +208,7 @@ export function CommentList({
                         onClick={cancelEdit}
                         disabled={pending}
                       >
-                        Cancel
+                        {t('취소')}
                       </button>
                       <button
                         type="button"
@@ -218,7 +220,7 @@ export function CommentList({
                           editDraft.trim() === comment.body
                         }
                       >
-                        Save
+                        {t('저장')}
                       </button>
                     </div>
                   </div>
@@ -233,7 +235,7 @@ export function CommentList({
                     .replaceAll('-', '.')}
                 </time>
                 {comment.edited && (
-                  <span className={styles.edited}>(edited)</span>
+                  <span className={styles.edited}>{t('(수정됨)')}</span>
                 )}
               </p>
             </li>
@@ -249,14 +251,14 @@ export function CommentList({
             onClick={loadMore}
             disabled={pending}
           >
-            {pending ? 'Loading…' : 'Show more'}
+            {pending ? t('불러오는 중…') : t('더 보기')}
             <span className={moreArrow} aria-hidden />
           </button>
         </div>
       )}
       {error && (
         <p className={styles.error} role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -268,10 +270,10 @@ export function CommentList({
           maxLength={MAX_LENGTH}
           placeholder={
             canPost
-              ? 'Share a tip or ask a question…'
-              : 'Log in to leave a comment'
+              ? t('팁을 나누거나 질문해 보세요…')
+              : t('댓글을 남기려면 로그인하세요')
           }
-          aria-label="Write a comment"
+          aria-label={t('댓글 작성')}
           readOnly={!canPost}
           disabled={pending}
           onFocus={canPost ? undefined : goToLogin}
@@ -287,7 +289,7 @@ export function CommentList({
               className={styles.submit}
               disabled={pending || !draft.trim()}
             >
-              Post
+              {t('등록')}
             </button>
           </div>
         )}

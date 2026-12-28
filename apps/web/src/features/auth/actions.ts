@@ -23,7 +23,7 @@ export async function deleteMyAccount(): Promise<
   } catch {
     return {
       ok: false,
-      error: 'Could not delete your account. Please try again.',
+      error: '계정을 삭제하지 못했습니다. 다시 시도해 주세요.',
     };
   }
   (await cookies()).delete(TOKEN_COOKIE);

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { safeReturnTo } from '@/lib/return-to';
+import { getT } from '@/lib/i18n/server';
 import { fetchMe } from './api';
 import { GoogleIcon } from './GoogleIcon';
 import * as styles from './LoginPage.css';
@@ -17,6 +18,7 @@ export async function LoginPage({
 }: {
   searchParams: SearchParams;
 }) {
+  const t = await getT();
   const params = await searchParams;
   const returnTo = safeReturnTo(first(params.returnTo));
   const result = first(params.login);
@@ -33,26 +35,28 @@ export async function LoginPage({
         Nori
       </Link>
       <p className={styles.photoCaption}>
-        Festivals, events and places to visit in Korea.
+        {t('한국의 축제, 행사, 여행지를 소개합니다.')}
       </p>
 
       <div className={styles.box}>
-        <h1 className={styles.title}>Welcome to Nori</h1>
+        <h1 className={styles.title}>{t('놀이에 오신 것을 환영합니다')}</h1>
         <p className={styles.subtitle}>
           <span className={styles.subtitleLine}>
-            Log in to share tips and questions
+            {t('로그인하고 장소와 행사에 대한')}
           </span>
-          <span className={styles.subtitleLine}>on places and events.</span>
+          <span className={styles.subtitleLine}>
+            {t('팁과 질문을 나눠 보세요.')}
+          </span>
         </p>
 
         {result === 'failed' && (
           <p className={styles.error} role="alert">
-            Login failed. Please try again.
+            {t('로그인에 실패했습니다. 다시 시도해 주세요.')}
           </p>
         )}
         {result === 'unavailable' && (
           <p className={styles.error} role="alert">
-            Login is not available right now.
+            {t('지금은 로그인할 수 없습니다.')}
           </p>
         )}
 
@@ -62,10 +66,14 @@ export async function LoginPage({
           href={`/auth/google?returnTo=${encodeURIComponent(returnTo)}`}
         >
           <GoogleIcon />
-          Continue with Google
+          {t('Google로 계속하기')}
         </a>
-        <Link href={returnTo} className={styles.back}>
-          Continue without logging in
+        {/* 마이페이지는 로그인해야 해서, 거기서 온 경우 둘러보기는 메인으로 보낸다. */}
+        <Link
+          href={returnTo.startsWith('/mypage') ? '/' : returnTo}
+          className={styles.back}
+        >
+          {t('로그인 없이 둘러보기')}
         </Link>
       </div>
     </main>

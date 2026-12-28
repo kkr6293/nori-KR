@@ -3,31 +3,37 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n/client';
 import { AccountMenu, type AccountMe } from './AccountMenu';
+import { LangSwitch } from './LangSwitch';
 import { CloseIcon, MenuIcon } from './icons';
 import * as styles from './Header.css';
 
-// 상단 카테고리(영문). 화면이 있는 것은 축제(행사)·여행(여행지)뿐이다.
-// 나머지는 1차 범위가 확정되지 않아(CLAUDE.md 범위 규칙) 탭 자리만 두고 비활성으로 보여 준다.
+// 상단 카테고리. href가 없는 항목은 "준비 중"으로 비활성 표시한다(지금은 모두 화면이 있다).
 const TABS: {
   label: string;
   href?: string;
   match?: (pathname: string) => boolean;
 }[] = [
   {
-    label: 'Festivals',
+    label: '축제',
     href: '/events',
     match: (p) => p.startsWith('/events'),
   },
-  { label: 'Travel', href: '/places', match: (p) => p.startsWith('/places') },
-  { label: 'Community' },
-  { label: 'Directions' },
+  { label: '여행', href: '/places', match: (p) => p.startsWith('/places') },
+  { label: '맛집', href: '/food', match: (p) => p.startsWith('/food') },
+  {
+    label: '여행 가이드',
+    href: '/guide',
+    match: (p) => p.startsWith('/guide'),
+  },
 ];
 
 // 메인(/)에서 배너(화면 높이)를 거의 벗어나면 투명 헤더가 흰 헤더로 바뀐다.
 const HEADER_HEIGHT = 64;
 
 export function Header({ me }: { me: AccountMe | null }) {
+  const t = useT();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -70,7 +76,7 @@ export function Header({ me }: { me: AccountMe | null }) {
         <Link href="/" className={styles.logo}>
           Nori
         </Link>
-        <nav className={styles.nav} aria-label="Main categories">
+        <nav className={styles.nav} aria-label={t('주요 카테고리')}>
           {TABS.map((tab) =>
             tab.href ? (
               <Link
@@ -79,27 +85,28 @@ export function Header({ me }: { me: AccountMe | null }) {
                 className={styles.tab}
                 aria-current={tab.match?.(pathname) ? 'page' : undefined}
               >
-                {tab.label}
+                {t(tab.label)}
               </Link>
             ) : (
               <span
                 key={tab.label}
                 className={styles.tab}
                 aria-disabled="true"
-                title="Coming soon"
+                title={t('준비 중')}
               >
-                {tab.label}
+                {t(tab.label)}
               </span>
             ),
           )}
         </nav>
         <div className={styles.actions}>
           <AccountMenu me={me} />
+          <LangSwitch />
           <button
             type="button"
             className={`${styles.iconButton} ${styles.menuButton}`}
             onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? t('메뉴 닫기') : t('메뉴 열기')}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
@@ -117,7 +124,7 @@ export function Header({ me }: { me: AccountMe | null }) {
           <nav
             id="mobile-menu"
             className={styles.menuPanel}
-            aria-label="Categories"
+            aria-label={t('카테고리')}
           >
             {TABS.map((tab) =>
               tab.href ? (
@@ -128,7 +135,7 @@ export function Header({ me }: { me: AccountMe | null }) {
                   aria-current={tab.match?.(pathname) ? 'page' : undefined}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {tab.label}
+                  {t(tab.label)}
                 </Link>
               ) : (
                 <span
@@ -136,8 +143,8 @@ export function Header({ me }: { me: AccountMe | null }) {
                   className={styles.menuItem}
                   aria-disabled="true"
                 >
-                  {tab.label}
-                  <span className={styles.menuSoon}>Coming soon</span>
+                  {t(tab.label)}
+                  <span className={styles.menuSoon}>{t('준비 중')}</span>
                 </span>
               ),
             )}

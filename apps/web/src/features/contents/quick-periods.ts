@@ -33,9 +33,9 @@ export function quickPeriods(today: string): QuickPeriod[] {
   const weekendTo = dow === 0 ? today : addDays(weekendFrom, 1);
 
   return [
-    { key: 'today', label: 'Today', from: today, to: today },
-    { key: 'weekend', label: 'This weekend', from: weekendFrom, to: weekendTo },
-    { key: 'week', label: 'Next 7 days', from: today, to: addDays(today, 6) },
-    { key: 'month', label: 'This month', from: today, to: endOfMonth(today) },
+    { key: 'today', label: '오늘', from: today, to: today },
+    { key: 'weekend', label: '이번 주말', from: weekendFrom, to: weekendTo },
+    { key: 'week', label: '7일 이내', from: today, to: addDays(today, 6) },
+    { key: 'month', label: '이번 달', from: today, to: endOfMonth(today) },
   ];
 }

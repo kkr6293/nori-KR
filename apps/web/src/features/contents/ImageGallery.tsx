@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import { useT } from '@/lib/i18n/client';
 import * as styles from './ImageGallery.css';
 
 export type GalleryImage = { url: string; kogl: number | null };
@@ -17,10 +18,10 @@ type Props = { images: GalleryImage[]; title: string };
 
 // 공공누리(KOGL) 유형별 이용 조건. 제3유형은 변경할 수 없으므로 이미지를 자르지 않고 전체를 보여 준다.
 const KOGL_TERMS: Record<number, string> = {
-  1: 'attribution',
-  2: 'attribution, non-commercial',
-  3: 'attribution, no modification',
-  4: 'attribution, non-commercial, no modification',
+  1: '출처표시',
+  2: '출처표시, 상업적 이용 금지',
+  3: '출처표시, 변경 금지',
+  4: '출처표시, 상업적 이용 금지, 변경 금지',
 };
 
 // 이미지 아래 출처 표시: 한국관광공사 제공, 공공누리 유형을 알면 함께 적는다.
@@ -31,16 +32,20 @@ function Credit({
   kogl: number | null;
   dark?: boolean;
 }) {
+  const t = useT();
   return (
     <p className={dark ? styles.creditDark : styles.credit}>
-      Photo: Korea Tourism Organization
+      {t('사진: 한국관광공사')}
       {kogl !== null && KOGL_TERMS[kogl] && (
         <>
           {' · '}
           <span
-            title={`Korea Open Government License Type ${kogl}: ${KOGL_TERMS[kogl]}`}
+            title={t('공공누리 제{n}유형: {terms}', {
+              n: kogl,
+              terms: t(KOGL_TERMS[kogl]),
+            })}
           >
-            KOGL Type {kogl}
+            {t('공공누리 {n}유형', { n: kogl })}
           </span>
         </>
       )}
@@ -87,6 +92,7 @@ function useSwipe(go: (step: number) => void) {
 // 밝은 회색 칸 안에 이미지 전체를 작게 보여 주고, 아래 작은 이미지로 바꿔 볼 수 있다.
 // 큰 이미지를 누르면 검은 배경 전체 화면으로 크게 본다(닫기 버튼·바깥 클릭·Esc, 좌우 화살표 키).
 export function ImageGallery({ images, title }: Props) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const count = images.length;
@@ -117,7 +123,7 @@ export function ImageGallery({ images, title }: Props) {
   if (count === 0) {
     return (
       <div className={styles.stage}>
-        <div className={styles.empty}>No image</div>
+        <div className={styles.empty}>{t('이미지 없음')}</div>
       </div>
     );
   }
@@ -130,7 +136,7 @@ export function ImageGallery({ images, title }: Props) {
             type="button"
             className={variant === 'light' ? styles.thumb : styles.thumbDark}
             onClick={() => setIndex(i)}
-            aria-label={`Show image ${i + 1}`}
+            aria-label={t('{n}번 이미지 보기', { n: i + 1 })}
             aria-current={i === index}
           >
             {/* 이미지 호스트가 확정되지 않아 next/image 대신 기본 img를 쓴다. */}
@@ -154,12 +160,16 @@ export function ImageGallery({ images, title }: Props) {
           onClick={() => {
             if (!swipe.wasSwipe()) setZoomed(true);
           }}
-          aria-label="View larger image"
+          aria-label={t('크게 보기')}
         >
           {/* oxlint-disable-next-line nextjs/no-img-element */}
           <img
             src={images[index]!.url}
-            alt={`${title} (${index + 1} of ${count})`}
+            alt={t('{title} ({count}장 중 {n}번째)', {
+              title,
+              count,
+              n: index + 1,
+            })}
             className={styles.image}
           />
         </button>
@@ -170,7 +180,7 @@ export function ImageGallery({ images, title }: Props) {
               type="button"
               className={`${styles.sideArrow} ${styles.sideArrowLeft}`}
               onClick={() => go(-1)}
-              aria-label="Previous image"
+              aria-label={t('이전 이미지')}
             >
               <ChevronLeftIcon />
             </button>
@@ -178,7 +188,7 @@ export function ImageGallery({ images, title }: Props) {
               type="button"
               className={`${styles.sideArrow} ${styles.sideArrowRight}`}
               onClick={() => go(1)}
-              aria-label="Next image"
+              aria-label={t('다음 이미지')}
             >
               <ChevronRightIcon />
             </button>
@@ -199,7 +209,7 @@ export function ImageGallery({ images, title }: Props) {
             type="button"
             className={styles.arrow}
             onClick={() => go(-1)}
-            aria-label="Previous image"
+            aria-label={t('이전 이미지')}
           >
             <ChevronLeftIcon />
           </button>
@@ -208,7 +218,7 @@ export function ImageGallery({ images, title }: Props) {
             type="button"
             className={styles.arrow}
             onClick={() => go(1)}
-            aria-label="Next image"
+            aria-label={t('다음 이미지')}
           >
             <ChevronRightIcon />
           </button>
@@ -221,7 +231,7 @@ export function ImageGallery({ images, title }: Props) {
           <dialog
             open
             className={styles.lightbox}
-            aria-label={`${title} images`}
+            aria-label={t('{title} 이미지', { title })}
           >
             {/* 바깥 검은 곳을 누르면 닫힌다(키보드는 Esc·닫기 버튼). */}
             <div
@@ -233,7 +243,7 @@ export function ImageGallery({ images, title }: Props) {
               type="button"
               className={styles.close}
               onClick={() => setZoomed(false)}
-              aria-label="Close"
+              aria-label={t('닫기')}
             >
               <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
                 <path
@@ -256,7 +266,7 @@ export function ImageGallery({ images, title }: Props) {
                     type="button"
                     className={styles.bigArrow}
                     onClick={() => go(-1)}
-                    aria-label="Previous image"
+                    aria-label={t('이전 이미지')}
                   >
                     <ChevronLeftIcon />
                   </button>
@@ -264,7 +274,11 @@ export function ImageGallery({ images, title }: Props) {
                 {/* oxlint-disable-next-line nextjs/no-img-element */}
                 <img
                   src={images[index]!.url}
-                  alt={`${title} (${index + 1} of ${count})`}
+                  alt={t('{title} ({count}장 중 {n}번째)', {
+                    title,
+                    count,
+                    n: index + 1,
+                  })}
                   className={styles.bigImage}
                   draggable={false}
                 />
@@ -273,7 +287,7 @@ export function ImageGallery({ images, title }: Props) {
                     type="button"
                     className={styles.bigArrow}
                     onClick={() => go(1)}
-                    aria-label="Next image"
+                    aria-label={t('다음 이미지')}
                   >
                     <ChevronRightIcon />
                   </button>

@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css';
+import { slot } from '@/features/stamps/Stamp.css';
 import { vars } from '@/styles/tokens.css';
 import { MOBILE_GUTTER, MOBILE_QUERY } from '@/styles/layout';
 
@@ -57,6 +58,8 @@ export const side = style({
       paddingTop: 0,
       borderTop: 0,
       paddingLeft: 48,
+      // 정보가 이미지보다 짧아도 세로선이 끝까지 이어지도록 열 높이를 맞춘다.
+      alignSelf: 'stretch',
       selectors: {
         '&::before': {
           content: '""',
@@ -72,6 +75,7 @@ export const side = style({
   },
 });
 
+// 두 열 아래의 가로 구획(지도, 주변 갈 만한 곳, 댓글): 위에 화면 끝까지 닿는 선을 둔다.
 export const comments = style({
   position: 'relative',
   marginTop: vars.space.xl,
@@ -95,6 +99,9 @@ export const comments = style({
     },
   },
 });
+
+// 날씨·지도 묶음: 구분선과 첫 제목 사이를 80px 띄운다.
+export const location = style([comments, { paddingTop: 80 }]);
 
 // 뱃지 줄: 아이콘 버튼이 더 높아도 줄 높이가 흔들리지 않게 한다.
 export const topRow = style({
@@ -183,6 +190,8 @@ export const originalSummary = style({
 export const section = style({
   padding: `${vars.space.lg} 0`,
   borderTop: `1px solid ${vars.color.divider}`,
+  // 바로 위 도장 칸에 구분선이 있으면 겹치지 않게 뺀다.
+  selectors: { [`${slot} + &`]: { borderTop: 0 } },
 });
 
 export const sectionTitle = style({
@@ -228,6 +237,7 @@ export const map = style({
   display: 'block',
   width: '100%',
   height: '260px',
+  '@media': { '(min-width: 900px)': { height: '360px' } },
   border: 0,
   borderRadius: vars.radius.lg,
   background: vars.color.surfaceMuted,

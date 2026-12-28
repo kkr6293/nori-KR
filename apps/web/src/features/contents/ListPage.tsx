@@ -1,7 +1,9 @@
+import { CATEGORY_NOUN } from '@/lib/content-path';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import type { ContentCategory, EventStatus } from '@/gql/graphql';
 import { ResetIcon, SearchIcon } from '@/components/icons';
+import { getT } from '@/lib/i18n/server';
 import { fetchContents, fetchRegionCounts } from './api';
 import { ListHero } from './ListHero';
 import { ContentList } from './ContentList';
@@ -18,10 +20,10 @@ export type SearchParams = Promise<
 >;
 
 const STATUS_FILTERS: { value: EventStatus | undefined; label: string }[] = [
-  { value: undefined, label: 'Current & upcoming' },
-  { value: 'ONGOING', label: 'Ongoing' },
-  { value: 'UPCOMING', label: 'Upcoming' },
-  { value: 'ENDED', label: 'Ended' },
+  { value: undefined, label: '진행 중·예정' },
+  { value: 'ONGOING', label: '진행 중' },
+  { value: 'UPCOMING', label: '예정' },
+  { value: 'ENDED', label: '종료' },
 ];
 
 const first = (v: string | string[] | undefined) =>
@@ -83,6 +85,7 @@ export function ListPage(props: Props) {
 }
 
 async function ListContent({ category, basePath, searchParams }: Props) {
+  const t = await getT();
   const raw = await searchParams;
   const isEvent = category === 'EVENT';
   const filters: Filters = {
@@ -123,7 +126,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
         className={filterStyles.option}
         aria-current={regions.includes(r.key)}
       >
-        {r.key}
+        {t(r.label)}{' '}
         <span className={filterStyles.optionCount}>
           {(regionCounts.get(r.ko) ?? 0).toLocaleString('en-US')}
         </span>
@@ -131,7 +134,9 @@ async function ListContent({ category, basePath, searchParams }: Props) {
     </li>
   ));
 
-  const summaryText = `${page.totalCount} ${page.totalCount === 1 ? 'result' : 'results'}${q ? ` for “${q}”` : ''}`;
+  const summaryText = q
+    ? t('“{q}” 결과 {n}건', { q, n: page.totalCount })
+    : t('결과 {n}건', { n: page.totalCount });
 
   return (
     <>
@@ -157,14 +162,14 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                 name="q"
                 defaultValue={q}
                 maxLength={100}
-                placeholder={isEvent ? 'Search events' : 'Search places'}
-                aria-label="Search"
+                placeholder={t(`${CATEGORY_NOUN[category]} 검색`)}
+                aria-label={t('검색')}
                 className={filterStyles.searchInput}
               />
               <button
                 type="submit"
                 className={filterStyles.searchButton}
-                aria-label="Search"
+                aria-label={t('검색')}
               >
                 <SearchIcon />
               </button>
@@ -183,13 +188,13 @@ async function ListContent({ category, basePath, searchParams }: Props) {
               isEvent
                 ? STATUS_FILTERS.map((f) => ({
                     value: f.value ?? '',
-                    label: f.label,
+                    label: t(f.label),
                   }))
                 : null
             }
             regionOptions={REGION_OPTIONS.map((r) => ({
               value: r.key,
-              label: r.key,
+              label: t(r.label),
               count: regionCounts.get(r.ko) ?? 0,
             }))}
             showPeriod={isEvent}
@@ -205,8 +210,8 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                 scroll={false}
                 href={basePath}
                 className={filterStyles.resetButton}
-                aria-label="Reset filters"
-                title="Reset filters"
+                aria-label={t('필터 초기화')}
+                title={t('필터 초기화')}
                 aria-disabled={!hasActiveFilters}
                 tabIndex={hasActiveFilters ? undefined : -1}
               >
@@ -216,7 +221,9 @@ async function ListContent({ category, basePath, searchParams }: Props) {
             {isEvent && (
               // 제목을 누르면 접고 펼 수 있다. 상태는 가장 자주 쓰므로 처음부터 펼쳐 둔다.
               <details className={filterStyles.section} open>
-                <summary className={filterStyles.sectionTitle}>Status</summary>
+                <summary className={filterStyles.sectionTitle}>
+                  {t('상태')}
+                </summary>
                 <ul className={filterStyles.options}>
                   {STATUS_FILTERS.map((f) => (
                     <li key={f.label}>
@@ -229,7 +236,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                         className={filterStyles.option}
                         aria-current={f.value === status}
                       >
-                        {f.label}
+                        {t(f.label)}
                       </Link>
                     </li>
                   ))}
@@ -237,7 +244,9 @@ async function ListContent({ category, basePath, searchParams }: Props) {
               </details>
             )}
             <details className={filterStyles.section} open>
-              <summary className={filterStyles.sectionTitle}>Region</summary>
+              <summary className={filterStyles.sectionTitle}>
+                {t('지역')}
+              </summary>
               <ExpandableOptions
                 visible={regionItems.slice(0, REGION_VISIBLE)}
                 hidden={regionItems.slice(REGION_VISIBLE)}
@@ -251,7 +260,9 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                 className={filterStyles.section}
                 open={from !== undefined || to !== undefined}
               >
-                <summary className={filterStyles.sectionTitle}>Period</summary>
+                <summary className={filterStyles.sectionTitle}>
+                  {t('기간')}
+                </summary>
                 {/* 빠른 기간: 누르면 그 기간으로 바로 이동한다(다른 조건은 유지). */}
                 <div className={filterStyles.quickRow}>
                   {quickPeriods(kstToday()).map((p) => {
@@ -268,7 +279,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                         className={`${filterStyles.quickChip} ${active ? filterStyles.quickChipActive : ''}`}
                         aria-current={active ? 'true' : undefined}
                       >
-                        {p.label}
+                        {t(p.label)}
                       </Link>
                     );
                   })}
@@ -287,7 +298,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                     <input key={r} type="hidden" name="region" value={r} />
                   ))}
                   <label className={filterStyles.dateField}>
-                    From
+                    {t('시작#from')}
                     <input
                       type="date"
                       name="from"
@@ -296,7 +307,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                     />
                   </label>
                   <label className={filterStyles.dateField}>
-                    To
+                    {t('종료#to')}
                     <input
                       type="date"
                       name="to"
@@ -306,7 +317,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                   </label>
                   <div className={filterStyles.dateActions}>
                     <button type="submit" className={filterStyles.applyButton}>
-                      Apply
+                      {t('적용')}
                     </button>
                     {(from || to) && (
                       <Link
@@ -318,7 +329,7 @@ async function ListContent({ category, basePath, searchParams }: Props) {
                         })}
                         className={filterStyles.clearLink}
                       >
-                        Clear
+                        {t('지우기')}
                       </Link>
                     )}
                   </div>

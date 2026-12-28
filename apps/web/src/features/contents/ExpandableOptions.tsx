@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { useT } from '@/lib/i18n/client';
 import * as styles from './FilterLayout.css';
 
 type Props = {
@@ -16,6 +17,7 @@ export function ExpandableOptions({
   hidden,
   hasSelectedHidden,
 }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(hasSelectedHidden);
 
   return (
@@ -31,7 +33,7 @@ export function ExpandableOptions({
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? 'Show less' : 'Show more'}
+          {open ? t('접기') : t('더 보기')}
           <span
             className={open ? styles.moreArrowOpen : styles.moreArrow}
             aria-hidden

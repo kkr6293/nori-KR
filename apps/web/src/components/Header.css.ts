@@ -196,3 +196,20 @@ export const menuSoon = style({
   fontWeight: 400,
   color: vars.color.textMuted,
 });
+
+// 언어 전환: 배경·테두리 없이 글자만. 고른 언어는 진하게 보인다.
+export const lang = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
+  minHeight: 40,
+  padding: `0 ${vars.space.sm}`,
+  border: 0,
+  background: 'transparent',
+  color: 'inherit',
+  fontSize: 14,
+  cursor: 'pointer',
+});
+
+export const langOn = style({ fontWeight: 700, color: fgStrong });
+export const langOff = style({ fontWeight: 400, color: fgMuted, opacity: 0.7 });

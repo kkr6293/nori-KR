@@ -1,15 +1,17 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n/server';
 import * as styles from './not-found.css';
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getT();
   return (
     <main className={styles.wrap}>
-      <h1 className={styles.title}>Page not found</h1>
+      <h1 className={styles.title}>{t('페이지를 찾을 수 없습니다')}</h1>
       <p className={styles.text}>
-        The page you are looking for does not exist or is no longer available.
+        {t('찾으시는 페이지가 없거나 더 이상 제공되지 않습니다.')}
       </p>
       <Link href="/" className={styles.link}>
-        Go to events
+        {t('행사 목록으로')}
       </Link>
     </main>
   );

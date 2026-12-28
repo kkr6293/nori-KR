@@ -5,5 +5,4 @@ export const SITE_URL = (
 ).replace(/\/+$/, '');
 
 export const SITE_NAME = 'Nori';
-export const SITE_DESCRIPTION =
-  'Discover festivals, events and places to visit in Korea, in English.';
+export const SITE_DESCRIPTION = '한국의 축제, 행사, 여행지를 만나 보세요.';

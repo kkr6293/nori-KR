@@ -5,6 +5,8 @@ import {
   ContentImagesDocument,
   ContentRemovedDocument,
   ContentsDocument,
+  NearbyContentsDocument,
+  OngoingEventSpotsDocument,
   RegionCountsDocument,
 } from './queries';
 
@@ -93,4 +95,25 @@ export async function fetchRegionCounts({
     to: to || null,
   });
   return new Map(data.contentRegionCounts.map((r) => [r.region, r.count]));
+}
+
+export async function fetchNearby(id: number) {
+  const data = await graphqlClient.request(NearbyContentsDocument, { id });
+  return data.nearbyContents;
+}
+
+// 진행 중인 행사의 위치 전체. 한 번에 받을 수 있는 개수가 정해져 있어 나눠 받는다(최대 5번).
+export async function fetchOngoingEventSpots() {
+  const limit = 50;
+  const spots = [];
+  for (let page = 0; page < 5; page++) {
+    // oxlint-disable-next-line no-await-in-loop -- 다음 쪽이 있는지 알아야 이어서 받는다.
+    const { contents } = await graphqlClient.request(
+      OngoingEventSpotsDocument,
+      { limit, offset: page * limit },
+    );
+    spots.push(...contents.items);
+    if (!contents.hasMore || contents.items.length === 0) break;
+  }
+  return spots;
 }

@@ -1,41 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HeartIcon, ShareIcon } from '@/components/icons';
+import { useT } from '@/lib/i18n/client';
+import { toggleFavorite, useFavorites } from './favorites';
 import * as styles from './ShareActions.css';
-
-const STORAGE_KEY = 'nori:favorites';
-const listeners = new Set<() => void>();
-
-function readFavorites(): number[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    return Array.isArray(raw) ? raw.filter((v) => Number.isInteger(v)) : [];
-  } catch {
-    return [];
-  }
-}
-
-// localStorage 값을 문자열로 읽어 변화를 감지한다(서버 렌더링에서는 항상 "꺼짐").
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  window.addEventListener('storage', cb);
-  return () => {
-    listeners.delete(cb);
-    window.removeEventListener('storage', cb);
-  };
-}
-
-function toggleFavorite(id: number) {
-  const cur = readFavorites();
-  const next = cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id];
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // 저장이 막힌 브라우저에서는 조용히 넘어간다.
-  }
-  for (const l of listeners) l();
-}
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -61,11 +30,8 @@ type Props = { contentId: number; path: string };
 // 상세의 상태 뱃지 오른쪽 끝에 놓는 공유(링크 복사)·하트 버튼.
 // 하트는 로그인 없이 이 브라우저에만 저장한다(localStorage).
 export function ShareActions({ contentId, path }: Props) {
-  const liked = useSyncExternalStore(
-    subscribe,
-    () => readFavorites().includes(contentId),
-    () => false,
-  );
+  const t = useT();
+  const liked = useFavorites().includes(contentId);
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -79,7 +45,7 @@ export function ShareActions({ contentId, path }: Props) {
 
   const share = async () => {
     const ok = await copyText(`${window.location.origin}${path}`);
-    show(ok ? 'Link copied' : 'Could not copy the link');
+    show(ok ? t('링크를 복사했습니다') : t('링크를 복사하지 못했습니다'));
   };
 
   return (
@@ -89,7 +55,7 @@ export function ShareActions({ contentId, path }: Props) {
           type="button"
           className={styles.button}
           onClick={share}
-          aria-label="Copy link"
+          aria-label={t('링크 복사')}
         >
           <ShareIcon />
         </button>
@@ -98,7 +64,7 @@ export function ShareActions({ contentId, path }: Props) {
           className={styles.button}
           onClick={() => toggleFavorite(contentId)}
           aria-pressed={liked}
-          aria-label={liked ? 'Remove from favorites' : 'Add to favorites'}
+          aria-label={liked ? t('저장 해제') : t('저장하기')}
         >
           <HeartIcon filled={liked} />
         </button>
