@@ -7,13 +7,19 @@ import {
 } from '@nestjs/common';
 import { db } from '#prisma/db.js';
 import type { Viewer } from '../auth/auth.service.js';
-import type { Comment, CommentPage } from './comment.model.js';
+import type {
+  Comment,
+  CommentPage,
+  MyCommentPage,
+  RecentComment,
+} from './comment.model.js';
 import {
   canDeleteComment,
   canEditComment,
   clampCommentPaging,
   commentBodySchema,
   isEditedComment,
+  pickRecentComments,
 } from './comment-rules.js';
 import { AuthService } from '../auth/auth.service.js';
 
@@ -24,6 +30,12 @@ type CommentRow = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+// DB는 소문자(event)로 저장하고, API는 다른 조회와 같은 대문자 이름(EVENT)으로 준다.
+const toCategoryName = (category: unknown) => String(category).toUpperCase();
+
+// 메인 리뷰를 고를 때 살펴보는 최근 댓글 수
+const RECENT_SCAN = 100;
 
 @Injectable()
 export class CommentsService {
@@ -67,6 +79,58 @@ export class CommentsService {
       totalCount: total,
       hasMore: paging.offset + items.length < total,
     };
+  }
+
+  // 본인이 쓴 댓글. 비공개가 된 콘텐츠의 댓글은 빼고, 목록은 최신 5개만 준다.
+  async listMine(viewer: Viewer): Promise<MyCommentPage> {
+    const rows = await db.orm.public.Comment.where({ userId: viewer.id })
+      .include('content')
+      .orderBy([(c) => c.createdAt.desc(), (c) => c.id.desc()])
+      .all();
+    const visible = rows.flatMap((row) =>
+      row.content?.isPublic
+        ? [
+            {
+              id: row.id,
+              body: row.body,
+              createdAt: row.createdAt.toISOString(),
+              contentId: row.contentId,
+              contentCategory: toCategoryName(row.content.category),
+              contentTitleKo: row.content.titleKo,
+              contentTitleEn: row.content.titleEn,
+            },
+          ]
+        : [],
+    );
+    return { items: visible.slice(0, 5), totalCount: visible.length };
+  }
+
+  // 메인의 리뷰 목록. 공개 콘텐츠의 최근 댓글에서 고른다(비로그인도 조회).
+  async listRecent(limit: number | null | undefined): Promise<RecentComment[]> {
+    const rows = await db.orm.public.Comment.include('user')
+      .include('content')
+      .orderBy([(c) => c.createdAt.desc(), (c) => c.id.desc()])
+      .limit(RECENT_SCAN)
+      .all();
+    const visible = rows.flatMap((row) =>
+      row.content?.isPublic && row.user
+        ? [
+            {
+              id: row.id,
+              body: row.body,
+              author: {
+                displayName: row.user.displayName,
+                pictureUrl: row.user.pictureUrl,
+              },
+              contentId: row.contentId,
+              contentCategory: toCategoryName(row.content.category),
+              contentTitleKo: row.content.titleKo,
+              contentTitleEn: row.content.titleEn,
+            },
+          ]
+        : [],
+    );
+    return pickRecentComments(visible, limit);
   }
 
   async create(

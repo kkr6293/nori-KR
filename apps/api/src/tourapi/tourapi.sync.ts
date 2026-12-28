@@ -3,8 +3,10 @@ import { db } from '#prisma/db.js';
 import type { TranslateSummary } from '../translate/translate.sync.js';
 import { TourApiQuotaError, type TourApiClient } from './tourapi.client.js';
 import {
+  ENG_FOOD_TYPE_ID,
   ENG_PLACE_TYPE_IDS,
   EVENT_TYPE_ID,
+  FOOD_TYPE_ID,
   PLACE_TYPE_IDS,
   cleanOverview,
   coordinateKey,
@@ -23,6 +25,8 @@ export type SyncOptions = {
   client: TourApiClient;
   // 상세(설명·홈페이지·이용 정보) 호출에 쓸 최대 횟수. 일일 한도 1,000회에서 목록 수집(약 20회)을 뺀 값 이하로 둔다.
   detailBudget: number;
+  // 지정하면 상세 조회를 맛집에만 쓴다.
+  detailOnly?: 'food' | undefined;
   log?: (message: string) => void;
 };
 
@@ -73,6 +77,7 @@ const sameTime = (a: Date | null, b: Date | null) =>
 export async function syncTourApi({
   client,
   detailBudget,
+  detailOnly,
   log = () => {},
 }: SyncOptions): Promise<SyncSummary> {
   const summary: SyncSummary = {
@@ -105,6 +110,19 @@ export async function syncTourApi({
     });
   }
 
+  const foods = await client.fetchAll('areaBasedList2', {
+    contentTypeId: FOOD_TYPE_ID,
+  });
+  log(`맛집(유형 ${FOOD_TYPE_ID}) ${foods.length}건 수신`);
+  await syncList({
+    category: 'food',
+    sourceType: FOOD_TYPE_ID,
+    items: foods,
+    regions,
+    summary,
+    windowStart: null,
+  });
+
   const windowStart = new Date(
     Date.now() - EVENT_WINDOW_DAYS * 24 * 60 * 60 * 1000,
   )
@@ -124,7 +142,7 @@ export async function syncTourApi({
   });
 
   try {
-    await syncDetails(client, detailBudget, summary, log);
+    await syncDetails(client, detailBudget, summary, log, detailOnly);
   } catch (error) {
     // 호출 한도에 걸려도 목록 동기화 결과는 이미 저장되었으므로 요약을 돌려준다.
     if (!(error instanceof TourApiQuotaError)) throw error;
@@ -138,7 +156,7 @@ export async function syncTourApi({
 }
 
 async function syncList(args: {
-  category: 'place' | 'event';
+  category: 'place' | 'event' | 'food';
   sourceType: number;
   items: TourItem[];
   regions: ReadonlyMap<string, string>;
@@ -212,13 +230,14 @@ const callCost = (row: {
   introSyncedAt: Date | null;
 }) => (row.detailSyncedAt ? 0 : 1) + (row.introSyncedAt ? 0 : 1);
 
-// 상세가 필요한 항목을 우선순위대로 가져온다: 행사 -> 이미지 있는 여행지 -> 나머지 여행지.
+// 상세가 필요한 항목을 우선순위대로 가져온다: 행사 -> 이미지 있는 여행지 -> 나머지 여행지 -> 맛집.
 // budget은 항목 수가 아니라 호출 수다(항목당 최대 2회).
 async function syncDetails(
   client: TourApiClient,
   budget: number,
   summary: SyncSummary,
   log: (m: string) => void,
+  only?: 'food',
 ) {
   const groups = [
     () => db.orm.public.Content.where((c) => c.category.eq('event')),
@@ -230,10 +249,12 @@ async function syncDetails(
       db.orm.public.Content.where((c) => c.category.eq('place')).where((c) =>
         c.imageUrl.isNull(),
       ),
+    () => db.orm.public.Content.where((c) => c.category.eq('food')),
   ];
 
   let left = budget;
-  for (const group of groups) {
+  // 맛집 묶음은 맨 마지막이다.
+  for (const group of only ? groups.slice(-1) : groups) {
     if (left <= 0) break;
     const candidates = await group()
       .where((c) => c.isPublic.eq(true))
@@ -312,7 +333,7 @@ export type EnglishSummary = {
 
 type EnglishRow = {
   id: number;
-  category: 'place' | 'event';
+  category: 'place' | 'event' | 'food';
   titleKo: string;
   titleEn: string | null;
   addressEn: string | null;
@@ -344,13 +365,22 @@ export async function syncEnglish(
     .toISOString()
     .slice(0, 10)
     .replaceAll('-', '');
-  const batches: Array<{ category: 'place' | 'event'; items: TourItem[] }> = [];
+  const batches: Array<{
+    category: 'place' | 'event' | 'food';
+    items: TourItem[];
+  }> = [];
   for (const typeId of ENG_PLACE_TYPE_IDS) {
     batches.push({
       category: 'place',
       items: await client.fetchAll('areaBasedList2', { contentTypeId: typeId }),
     });
   }
+  batches.push({
+    category: 'food',
+    items: await client.fetchAll('areaBasedList2', {
+      contentTypeId: ENG_FOOD_TYPE_ID,
+    }),
+  });
   batches.push({
     category: 'event',
     items: await client.fetchAll('searchFestival2', {

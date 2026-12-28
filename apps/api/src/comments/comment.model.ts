@@ -49,3 +49,65 @@ export class CommentPage {
   @Field(() => Boolean)
   hasMore: boolean;
 }
+
+// 마이페이지의 "내 댓글": 어느 콘텐츠에 남겼는지 함께 준다.
+@ObjectType()
+export class MyComment {
+  @Field(() => Int)
+  id: number;
+
+  @Field(() => String)
+  body: string;
+
+  // ISO 8601 (UTC)
+  @Field(() => String)
+  createdAt: string;
+
+  @Field(() => Int)
+  contentId: number;
+
+  // "EVENT" | "PLACE" (상세 주소를 만드는 데 쓴다)
+  @Field(() => String)
+  contentCategory: string;
+
+  @Field(() => String)
+  contentTitleKo: string;
+
+  @Field(() => String, { nullable: true })
+  contentTitleEn: string | null;
+}
+
+@ObjectType()
+export class MyCommentPage {
+  @Field(() => [MyComment])
+  items: MyComment[];
+
+  @Field(() => Int)
+  totalCount: number;
+}
+
+// 메인의 리뷰 목록: 여러 콘텐츠의 최근 댓글. 로그인 없이 볼 수 있어 공개되는 정보만 담는다.
+@ObjectType()
+export class RecentComment {
+  @Field(() => Int)
+  id: number;
+
+  @Field(() => String)
+  body: string;
+
+  @Field(() => CommentAuthor)
+  author: CommentAuthor;
+
+  @Field(() => Int)
+  contentId: number;
+
+  // "EVENT" | "PLACE" | "FOOD"
+  @Field(() => String)
+  contentCategory: string;
+
+  @Field(() => String)
+  contentTitleKo: string;
+
+  @Field(() => String, { nullable: true })
+  contentTitleEn: string | null;
+}

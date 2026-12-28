@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d53d9fa6fb29f687ee450b812e1aa0a9b72116b1e26e97ab16924173c3027f7f'>;
+  StorageHashBase<'79ebffd552c1ca0cbafff04b1494f346d8cc4528ddabbdda7f1f37229882b119'>;
 export type ExecutionHash =
   ExecutionHashBase<'90fbcceea2b4c18feaa67b37a195dd7d6c31430f71f5518e261341da2e280df8'>;
 export type ProfileHash =
@@ -280,8 +280,8 @@ type FieldTypeOverrides = {
     readonly models: {
       readonly Content: {
         readonly category: {
-          readonly output: 'place' | 'event';
-          readonly input: 'place' | 'event';
+          readonly output: 'place' | 'event' | 'food';
+          readonly input: 'place' | 'event' | 'food';
         };
       };
       readonly User: {
@@ -309,7 +309,10 @@ export type FieldInputTypes = FieldTypesFromDomain<
 type ColumnTypeOverrides = {
   readonly public: {
     readonly Content: {
-      readonly category: { readonly output: 'place' | 'event'; readonly input: 'place' | 'event' };
+      readonly category: {
+        readonly output: 'place' | 'event' | 'food';
+        readonly input: 'place' | 'event' | 'food';
+      };
     };
     readonly User: {
       readonly role: { readonly output: 'user' | 'admin'; readonly input: 'user' | 'admin' };
@@ -374,7 +377,17 @@ export namespace Models {
     useFeeKo: FieldOutputTypes['public']['Content']['useFeeKo'];
     useTimeKo: FieldOutputTypes['public']['Content']['useTimeKo'];
     comments: public_Comment[];
-    readonly [RelationKeys]?: 'comments';
+    stamps: public_Stamp[];
+    readonly [RelationKeys]?: 'comments' | 'stamps';
+  };
+  export type public_Stamp = {
+    contentId: FieldOutputTypes['public']['Stamp']['contentId'];
+    createdAt: FieldOutputTypes['public']['Stamp']['createdAt'];
+    id: FieldOutputTypes['public']['Stamp']['id'];
+    userId: FieldOutputTypes['public']['Stamp']['userId'];
+    content: public_Content;
+    user: public_User;
+    readonly [RelationKeys]?: 'content' | 'user';
   };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -385,7 +398,8 @@ export namespace Models {
     pictureUrl: FieldOutputTypes['public']['User']['pictureUrl'];
     role: FieldOutputTypes['public']['User']['role'];
     comments: public_Comment[];
-    readonly [RelationKeys]?: 'comments';
+    stamps: public_Stamp[];
+    readonly [RelationKeys]?: 'comments' | 'stamps';
   };
 }
 
@@ -393,6 +407,7 @@ export declare const models: {
   public: {
     Comment: Models.public_Comment;
     Content: Models.public_Content;
+    Stamp: Models.public_Stamp;
     User: Models.public_User;
   };
 };
@@ -716,6 +731,82 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly Stamp: {
+              columns: {
+                readonly contentId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'contentId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Stamp_contentId_idx_37b207ad';
+                  readonly prefix: 'Stamp_contentId_idx';
+                  readonly columns: readonly ['contentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Stamp_userId_idx_a489d58a';
+                  readonly prefix: 'Stamp_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Stamp';
+                    readonly columns: readonly ['contentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Content';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Stamp';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -780,7 +871,7 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly content_category: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['place', 'event'];
+              readonly values: readonly ['place', 'event', 'food'];
             };
             readonly user_role: {
               readonly kind: 'valueSet';
@@ -799,6 +890,7 @@ type ContractBase = Omit<
   readonly roots: {
     readonly Comment: { readonly namespace: 'public' & NamespaceId; readonly model: 'Comment' };
     readonly Content: { readonly namespace: 'public' & NamespaceId; readonly model: 'Content' };
+    readonly Stamp: { readonly namespace: 'public' & NamespaceId; readonly model: 'Stamp' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -1031,6 +1123,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['contentId'];
                 };
               };
+              readonly stamps: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Stamp';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['contentId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Content';
@@ -1065,6 +1168,63 @@ type ContractBase = Omit<
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly useFeeKo: { readonly column: 'useFeeKo' };
                 readonly useTimeKo: { readonly column: 'useTimeKo' };
+              };
+            };
+          };
+          readonly Stamp: {
+            readonly fields: {
+              readonly contentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly content: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Content';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['contentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Stamp';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly contentId: { readonly column: 'contentId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -1115,6 +1275,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly stamps: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Stamp';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'User';
@@ -1137,6 +1308,7 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'place'; readonly value: 'place' },
               { readonly name: 'event'; readonly value: 'event' },
+              { readonly name: 'food'; readonly value: 'food' },
             ];
           };
           readonly user_role: {
@@ -1151,6 +1323,7 @@ type ContractBase = Omit<
           readonly content_category: readonly [
             { readonly name: 'place'; readonly value: 'place' },
             { readonly name: 'event'; readonly value: 'event' },
+            { readonly name: 'food'; readonly value: 'food' },
           ];
           readonly user_role: readonly [
             { readonly name: 'user'; readonly value: 'user' },

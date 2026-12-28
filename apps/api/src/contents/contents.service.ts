@@ -1,7 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { and, or } from '@prisma/orm-postgres/orm-client';
 import { db } from '#prisma/db.js';
-import type { Content, ContentPage, RegionCount } from './content.model.js';
+import type {
+  Content,
+  ContentPage,
+  NearbyContent,
+  RegionCount,
+} from './content.model.js';
 import { ContentCategory } from './content.model.js';
 import { EventStatusValue, eventStatus, kstToday } from './event-status.js';
 import {
@@ -9,6 +14,13 @@ import {
   mergeRegionCounts,
   parseDateFilter,
 } from './filters.js';
+import {
+  NEARBY_DEFAULT_LIMIT,
+  NEARBY_MAX_LIMIT,
+  NEARBY_RADIUS_KM,
+  boundingBox,
+  distanceKm,
+} from './geo.js';
 import { clampPaging, toLikePattern } from './query-utils.js';
 
 export type ListContentsInput = {
@@ -26,8 +38,12 @@ export type ListContentsInput = {
 
 // DB 행. GraphQL 타입과 달리 category는 DB 문자열 값이다.
 type Row = Omit<Content, 'status' | 'category'> & {
-  category: 'event' | 'place';
+  category: 'event' | 'place' | 'food';
 };
+
+// 상시 있는 장소(여행지·맛집)의 DB 값
+const spotCategory = (category: ContentCategory) =>
+  category === ContentCategory.FOOD ? 'food' : 'place';
 
 @Injectable()
 export class ContentsService {
@@ -53,7 +69,14 @@ export class ContentsService {
         offset,
       );
     }
-    return this.listPlaces(q, regions, today, limit, offset);
+    return this.listPlaces(
+      spotCategory(input.category),
+      q,
+      regions,
+      today,
+      limit,
+      offset,
+    );
   }
 
   // 지역별 개수(필터 패널용). 지역 조건만 빼고 나머지(검색어·상태·기간)는 목록과 같다.
@@ -76,7 +99,7 @@ export class ContentsService {
         kstToday(),
       );
     } else {
-      base = this.placeBase(q, []);
+      base = this.placeBase(spotCategory(input.category), q, []);
     }
     const rows = await base
       .groupBy('regionKo')
@@ -93,13 +116,57 @@ export class ContentsService {
     return this.toContent(row, kstToday());
   }
 
+  // 기준 콘텐츠에서 반경 안의 공개 여행지를 가까운 순으로. 좌표가 없으면 빈 목록.
+  async nearby(id: number, limit?: number | null): Promise<NearbyContent[]> {
+    const origin = await db.orm.public.Content.first({ id });
+    if (!origin?.isPublic) return [];
+    const { latitude, longitude } = origin;
+    if (latitude === null || longitude === null) return [];
+
+    const center = { latitude, longitude };
+    const box = boundingBox(center, NEARBY_RADIUS_KM);
+    const rows = await db.orm.public.Content.where((c) =>
+      and(
+        c.category.eq('place'),
+        c.isPublic.eq(true),
+        c.latitude.gte(box.minLat),
+        c.latitude.lte(box.maxLat),
+        c.longitude.gte(box.minLng),
+        c.longitude.lte(box.maxLng),
+      ),
+    ).all();
+
+    const today = kstToday();
+    const size = Math.min(
+      Math.max(limit ?? NEARBY_DEFAULT_LIMIT, 1),
+      NEARBY_MAX_LIMIT,
+    );
+    return rows
+      .flatMap((row) => {
+        if (row.id === id) return [];
+        if (row.latitude === null || row.longitude === null) return [];
+        const distance = distanceKm(center, {
+          latitude: row.latitude,
+          longitude: row.longitude,
+        });
+        return distance <= NEARBY_RADIUS_KM ? [{ row, distance }] : [];
+      })
+      .sort((a, b) => a.distance - b.distance || a.row.id - b.row.id)
+      .slice(0, size)
+      .map(({ row, distance }) => ({
+        content: this.toContent(row, today),
+        distanceKm: distance,
+      }));
+  }
+
   // TourAPI에서 사라져 비공개가 된 콘텐츠인지. 상세 화면이 "없는 ID(404)"와 "사라진 콘텐츠 안내"를 구분하는 데 쓴다.
   // 다른 카테고리의 주소로 열면 안내하지 않는다(일반 404).
   async isRemoved(id: number, category: ContentCategory): Promise<boolean> {
     const row = await db.orm.public.Content.first({ id });
     if (!row || row.isPublic) return false;
     return (
-      row.category === (category === ContentCategory.EVENT ? 'event' : 'place')
+      row.category ===
+      (category === ContentCategory.EVENT ? 'event' : spotCategory(category))
     );
   }
 
@@ -188,9 +255,13 @@ export class ContentsService {
     return this.toPage(rows, total, offset, today);
   }
 
-  private placeBase(q: string | null, regions: string[]) {
+  private placeBase(
+    category: 'place' | 'food',
+    q: string | null,
+    regions: string[],
+  ) {
     return db.orm.public.Content.where((c) => {
-      const parts = [c.category.eq('place'), c.isPublic.eq(true)];
+      const parts = [c.category.eq(category), c.isPublic.eq(true)];
       if (q) {
         parts.push(
           or(
@@ -211,13 +282,14 @@ export class ContentsService {
   // 여행지: 이미지가 있는 항목 우선, 그다음 최근 수정순.
   // "이미지 유무"는 정렬식으로 쓸 수 없어서, 이미지 있는 쪽 → 없는 쪽 순서로 두 구간을 이어 붙인다.
   private async listPlaces(
+    category: 'place' | 'food',
     q: string | null,
     regions: string[],
     today: string,
     limit: number,
     offset: number,
   ): Promise<ContentPage> {
-    const base = this.placeBase(q, regions);
+    const base = this.placeBase(category, q, regions);
     const withImage = base.where((c) => c.imageUrl.isNotNull());
     const withoutImage = base.where((c) => c.imageUrl.isNull());
 
@@ -275,7 +347,9 @@ export class ContentsService {
       category:
         row.category === 'event'
           ? ContentCategory.EVENT
-          : ContentCategory.PLACE,
+          : row.category === 'food'
+            ? ContentCategory.FOOD
+            : ContentCategory.PLACE,
       titleKo: row.titleKo,
       titleEn: row.titleEn,
       overviewKo: row.overviewKo,

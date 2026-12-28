@@ -1,10 +1,11 @@
 // use prisma-8
 
-// 콘텐츠 유형. 여행지는 상시 존재하는 장소, 행사는 시작/종료일이 있는 축제·공연·전시.
+// 콘텐츠 유형. 여행지는 상시 존재하는 장소, 행사는 시작/종료일이 있는 축제·공연·전시, 맛집은 음식점.
 enum content_category {
   @@type("pg/text@1")
   place = "place"
   event = "event"
+  food  = "food"
 }
 
 // 권한. 관리자는 별도 UI 없이 DB에서 직접 지정한다.
@@ -18,7 +19,7 @@ enum user_role {
 // 행사 상태(예정/진행 중/종료)는 저장하지 않고 KST 기준으로 조회 시 계산한다.
 model Content {
   id               Int              @id @default(autoincrement())
-  // TourAPI 원본 식별자와 유형 코드 (여행지 12/14)
+  // TourAPI 원본 식별자와 유형 코드 (여행지 12/14, 행사 15, 맛집 39)
   sourceId         String
   sourceType       Int
   category         content_category
@@ -58,6 +59,7 @@ model Content {
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @default(now()) @onUpdate(now())
   comments         Comment[]
+  stamps           Stamp[]
 
   @@unique([category, sourceId])
   @@index([category, isPublic])
@@ -73,6 +75,7 @@ model User {
   role        user_role @default(user)
   createdAt   DateTime  @default(now())
   comments    Comment[]
+  stamps      Stamp[]
 }
 
 // 상세 댓글. 후기·질문·평점 구분 없이 짧은 글만 둔다.
@@ -89,4 +92,16 @@ model Comment {
 
   @@index([contentId, createdAt])
   @@index([userId])
+}
+
+// 방문 인증 도장. 회원당 콘텐츠 하나에 한 번. 인증에 쓴 위치 좌표는 저장하지 않는다.
+model Stamp {
+  id        Int      @id @default(autoincrement())
+  contentId Int
+  userId    Int
+  createdAt DateTime @default(now())
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentId])
 }

@@ -6,6 +6,7 @@ import { HealthResolver } from './health/health.resolver.js';
 import { ContentsModule } from './contents/contents.module.js';
 import { CommentsModule } from './comments/comments.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { StampsModule } from './stamps/stamps.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { AuthModule } from './auth/auth.module.js';
     ContentsModule,
     AuthModule,
     CommentsModule,
+    StampsModule,
   ],
   providers: [HealthResolver],
 })

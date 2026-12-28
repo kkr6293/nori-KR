@@ -5,6 +5,7 @@ import {
   ContentCategory,
   ContentImage,
   ContentPage,
+  NearbyContent,
   RegionCount,
 } from './content.model.js';
 import { ContentImagesService } from './content-images.service.js';
@@ -65,6 +66,15 @@ export class ContentsResolver {
     @Args('id', { type: () => Int }) id: number,
   ): Promise<Content | null> {
     return this.contents.detail(id);
+  }
+
+  // 이 콘텐츠에서 가까운 여행지(반경 10km, 가까운 순).
+  @Query(() => [NearbyContent])
+  nearbyContents(
+    @Args('id', { type: () => Int }) id: number,
+    @Args('limit', { type: () => Int, nullable: true }) limit?: number,
+  ): Promise<NearbyContent[]> {
+    return this.contents.nearby(id, limit);
   }
 
   // 비공개(TourAPI에서 사라진) 콘텐츠인지. 없는 ID나 다른 카테고리의 ID는 false.

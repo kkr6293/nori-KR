@@ -51,3 +51,31 @@ export function clampCommentPaging(
     offset: Math.max(offset ?? 0, 0),
   };
 }
+
+// 메인 리뷰 목록(recentComments)의 규칙
+export const RECENT_COMMENT_MIN_LENGTH = 20;
+export const RECENT_COMMENT_DEFAULT_LIMIT = 8;
+export const RECENT_COMMENT_MAX_LIMIT = 12;
+
+// 최신순 댓글에서 리뷰로 보여 줄 것을 고른다.
+// 너무 짧은 글은 빼고, 같은 내용이나 같은 콘텐츠가 반복되지 않게 하나씩만 남긴다.
+export function pickRecentComments<
+  T extends { body: string; contentId: number },
+>(rows: T[], limit: number | null | undefined): T[] {
+  const max = Math.min(
+    Math.max(limit ?? RECENT_COMMENT_DEFAULT_LIMIT, 1),
+    RECENT_COMMENT_MAX_LIMIT,
+  );
+  const bodies = new Set<string>();
+  const contents = new Set<number>();
+  const picked: T[] = [];
+  for (const row of rows) {
+    if (picked.length === max) break;
+    if (row.body.length < RECENT_COMMENT_MIN_LENGTH) continue;
+    if (bodies.has(row.body) || contents.has(row.contentId)) continue;
+    bodies.add(row.body);
+    contents.add(row.contentId);
+    picked.push(row);
+  }
+  return picked;
+}

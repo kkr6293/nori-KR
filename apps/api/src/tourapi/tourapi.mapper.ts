@@ -5,7 +5,7 @@ export type TourItem = Record<string, string | undefined>;
 export type ContentInput = {
   sourceId: string;
   sourceType: number;
-  category: 'place' | 'event';
+  category: 'place' | 'event' | 'food';
   titleKo: string;
   addressKo: string | null;
   regionKo: string | null;
@@ -19,6 +19,8 @@ export type ContentInput = {
 
 export const EVENT_TYPE_ID = 15;
 export const PLACE_TYPE_IDS = [12, 14] as const;
+// 맛집(음식점)
+export const FOOD_TYPE_ID = 39;
 
 // '20261231' -> '2026-12-31'. 형식이 맞지 않으면 null.
 export function toDay(value: string | undefined): string | null {
@@ -129,6 +131,12 @@ export function toIntroFields(sourceType: number, item: TourItem): IntroFields {
         useFeeKo: intro(item.usefee),
         restDateKo: intro(item.restdateculture),
       };
+    case FOOD_TYPE_ID:
+      return {
+        useTimeKo: intro(item.opentimefood),
+        useFeeKo: null,
+        restDateKo: intro(item.restdatefood),
+      };
     case EVENT_TYPE_ID:
       return {
         useTimeKo: intro(item.playtime),
@@ -169,7 +177,11 @@ export function toContentInput(
   return {
     sourceId,
     sourceType,
-    category: isEvent ? 'event' : 'place',
+    category: isEvent
+      ? 'event'
+      : sourceType === FOOD_TYPE_ID
+        ? 'food'
+        : 'place',
     titleKo,
     addressKo: address || null,
     regionKo: resolveRegion(item.lDongRegnCd, address || null, regions),
@@ -184,9 +196,10 @@ export function toContentInput(
 
 // ---- 영문 서비스(EngService2) ----
 
-// 영문 서비스의 유형 코드는 국문과 다르다. 76 관광지, 78 문화시설, 85 행사.
+// 영문 서비스의 유형 코드는 국문과 다르다. 76 관광지, 78 문화시설, 82 음식점, 85 행사.
 export const ENG_PLACE_TYPE_IDS = [76, 78] as const;
 export const ENG_EVENT_TYPE_ID = 85;
+export const ENG_FOOD_TYPE_ID = 82;
 
 const HANGUL = /[가-힣]/;
 

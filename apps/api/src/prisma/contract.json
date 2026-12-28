@@ -12,6 +12,10 @@
       "model": "Content",
       "namespace": "public"
     },
+    "Stamp": {
+      "model": "Stamp",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -31,6 +35,10 @@
               {
                 "name": "event",
                 "value": "event"
+              },
+              {
+                "name": "food",
+                "value": "food"
               }
             ]
           },
@@ -404,6 +412,21 @@
                   "model": "Comment",
                   "namespace": "public"
                 }
+              },
+              "stamps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "contentId"
+                  ]
+                },
+                "to": {
+                  "model": "Stamp",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -500,6 +523,93 @@
               "table": "Content"
             }
           },
+          "Stamp": {
+            "fields": {
+              "contentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "content": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Content",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "contentId": {
+                  "column": "contentId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Stamp"
+            }
+          },
           "User": {
             "fields": {
               "createdAt": {
@@ -574,6 +684,21 @@
                 },
                 "to": {
                   "model": "Comment",
+                  "namespace": "public"
+                }
+              },
+              "stamps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Stamp",
                   "namespace": "public"
                 }
               }
@@ -745,8 +870,8 @@
             "Content": {
               "checks": [
                 {
-                  "expression": "\"category\" IN ('place', 'event')",
-                  "name": "Content_category_check_131ae423",
+                  "expression": "\"category\" IN ('place', 'event', 'food')",
+                  "name": "Content_category_check_06d70da0",
                   "prefix": "Content_category_check"
                 }
               ],
@@ -963,6 +1088,114 @@
                 }
               ]
             },
+            "Stamp": {
+              "columns": {
+                "contentId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Stamp_contentId_idx_37b207ad"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "contentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Stamp"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Content"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Stamp_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Stamp"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "contentId"
+                  ],
+                  "name": "Stamp_contentId_idx_37b207ad",
+                  "prefix": "Stamp_contentId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "Stamp_userId_idx_a489d58a",
+                  "prefix": "Stamp_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userId",
+                    "contentId"
+                  ]
+                }
+              ]
+            },
             "User": {
               "checks": [
                 {
@@ -1050,7 +1283,8 @@
               "kind": "valueSet",
               "values": [
                 "place",
-                "event"
+                "event",
+                "food"
               ]
             },
             "user_role": {
@@ -1066,7 +1300,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d53d9fa6fb29f687ee450b812e1aa0a9b72116b1e26e97ab16924173c3027f7f"
+    "storageHash": "79ebffd552c1ca0cbafff04b1494f346d8cc4528ddabbdda7f1f37229882b119"
   },
   "execution": {
     "executionHash": "90fbcceea2b4c18feaa67b37a195dd7d6c31430f71f5518e261341da2e280df8",

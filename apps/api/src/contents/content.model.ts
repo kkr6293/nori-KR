@@ -10,6 +10,7 @@ import { EventStatusValue } from './event-status.js';
 export enum ContentCategory {
   PLACE = 'place',
   EVENT = 'event',
+  FOOD = 'food',
 }
 
 registerEnumType(ContentCategory, { name: 'ContentCategory' });
@@ -112,4 +113,14 @@ export class ContentImage {
 
   @Field(() => Int, { nullable: true })
   kogl: number | null;
+}
+
+// 주변 갈 만한 곳 한 건: 여행지와 기준 장소에서의 직선거리(km)
+@ObjectType()
+export class NearbyContent {
+  @Field(() => Content)
+  content: Content;
+
+  @Field(() => Float)
+  distanceKm: number;
 }

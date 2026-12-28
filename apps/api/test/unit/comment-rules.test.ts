@@ -6,6 +6,8 @@ import {
   clampCommentPaging,
   isEditedComment,
   commentBodySchema,
+  pickRecentComments,
+  RECENT_COMMENT_MAX_LIMIT,
 } from '../../src/comments/comment-rules.js';
 
 describe('commentBodySchema', () => {
@@ -91,5 +93,36 @@ describe('isEditedComment', () => {
     expect(isEditedComment(created, new Date(created.getTime() + 1001))).toBe(
       true,
     );
+  });
+});
+
+describe('pickRecentComments', () => {
+  const long = (n: number) => `리뷰로 읽을 만한 길이의 댓글 내용입니다 ${n}`;
+
+  it('짧은 댓글을 뺀다', () => {
+    const rows = [
+      { body: '테스트', contentId: 1 },
+      { body: long(1), contentId: 1 },
+    ];
+    expect(pickRecentComments(rows, 5)).toEqual([rows[1]]);
+  });
+
+  it('같은 내용과 같은 콘텐츠는 먼저 나온 하나만 남긴다', () => {
+    const rows = [
+      { body: long(1), contentId: 1 },
+      { body: long(1), contentId: 2 },
+      { body: long(2), contentId: 1 },
+      { body: long(3), contentId: 3 },
+    ];
+    expect(pickRecentComments(rows, 5)).toEqual([rows[0], rows[3]]);
+  });
+
+  it('개수를 1개에서 최대 개수 사이로 맞춘다', () => {
+    const rows = Array.from({ length: 30 }, (_, i) => ({
+      body: long(i),
+      contentId: i,
+    }));
+    expect(pickRecentComments(rows, 0)).toHaveLength(1);
+    expect(pickRecentComments(rows, 99)).toHaveLength(RECENT_COMMENT_MAX_LIMIT);
   });
 });

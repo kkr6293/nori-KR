@@ -3,6 +3,7 @@
 //
 // 환경변수(모두 선택)
 //   DETAIL_BUDGET          상세(설명·홈페이지·이용 정보) 호출 수 상한. 기본 600
+//   DETAIL_ONLY=food       상세 호출을 맛집에만 씀
 //   SKIP_ENGLISH=1         영문 서비스 반영을 건너뜀
 //   TRANSLATE_BUDGET       Gemini 번역 호출 수 상한(호출 하나에 여러 항목). 기본 40, 0이면 번역 안 함. GEMINI_API_KEY가 있어야 한다
 //   GEMINI_MIN_GAP_MS      Gemini 호출 사이 최소 간격(ms). 기본 7000(무료 분당 한도 대비)
@@ -37,6 +38,7 @@ async function run(key: string): Promise<SyncOutcome> {
     const summary = await syncTourApi({
       client: new TourApiClient(key),
       detailBudget: Number.isFinite(detailBudget) ? detailBudget : 600,
+      detailOnly: process.env.DETAIL_ONLY === 'food' ? 'food' : undefined,
       log,
     });
 
